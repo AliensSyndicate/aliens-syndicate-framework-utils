@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Pacote npm** | `@aliens-syndicate/utils` (ainda não publicado) |
+| **Pacote npm** | `@aliens-syndicate/utils` |
 | **Repositório** | [`aliens-syndicate-framework-utils`](https://github.com/AliensSyndicate/aliens-syndicate-framework-utils) |
 | **Versão** | 0.1.0 |
 | **Licença** | MIT (arquivo [LICENSE](LICENSE)) |

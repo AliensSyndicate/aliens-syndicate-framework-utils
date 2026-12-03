@@ -2,7 +2,7 @@
 
 Todas as mudanças relevantes de `@aliens-syndicate/utils`. O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Não publicado]
+## [0.1.0] — 2026-12-03
 
 ### Adicionado
 
