@@ -6,7 +6,7 @@
 |---|---|
 | **Pacote npm** | `@aliens-syndicate/utils` |
 | **Repositório** | [`aliens-syndicate-framework-utils`](https://github.com/AliensSyndicate/aliens-syndicate-framework-utils) |
-| **Versão** | 0.1.0 |
+| **Versão** | 0.1.1 |
 | **Licença** | MIT (arquivo [LICENSE](LICENSE)) |
 | **Requer** | Node.js >=22.13 e um projeto Aliens |
 | **Depende de** | nenhum outro pacote. Não há dependências obrigatórias. |
@@ -44,7 +44,7 @@ npm install @aliens-syndicate/utils
 ```
 dependencies:
    utils:
-      @aliens-syndicate/utils: 0.1.0
+      @aliens-syndicate/utils: 0.1.1
 ```
 
 Com o pacote declarado, o build lê os arquivos de `resources/` junto com os do projeto. Um arquivo do projeto com o mesmo nome e tipo que um do pacote é um erro (SPC-3214): os recursos do pacote não são sobrescritos, só estendidos.

@@ -1,6 +1,6 @@
 {
   "name": "@aliens-syndicate/utils",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ready-made validators, masks, pipes and directives for Aliens, the AI-era front-end framework, written in Space.",
   "license": "MIT",
   "author": "Aliens Syndicate",

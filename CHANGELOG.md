@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes de `@aliens-syndicate/utils`. O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.1.1] — 2026-12-03
+
+### Corrigido
+
+- README: a tabela não diz mais que o pacote "ainda não foi publicado" no npm, e o CHANGELOG da 0.1.0 passa a ter a data. Nenhum recurso mudou: os 258 arquivos e os 1353 exemplos são os mesmos da 0.1.0.
+
 ## [0.1.0] — 2026-12-03
 
 ### Adicionado
