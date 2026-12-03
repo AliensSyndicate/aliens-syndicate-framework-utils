@@ -1,0 +1,25 @@
+# Lithuanian PVM mokėtojo kodas, the VAT number (VMI): nine digits (a company) or twelve (a temporary payer), the one before the check digit
+# being 1. The LT prefix is accepted.
+Validator LtPvm:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^LT/, "")
+      if (!/^(\d{9}|\d{12})$/.test(n)) return "document.format"
+      if (n.length === 9 && n[7] !== "1") return "document.structure"
+      if (n.length === 12 && n[10] !== "1") return "document.structure"
+      const body = n.slice(0, -1)
+      let check = 0
+      for let i = 0; i < body.length; i++
+         check += (1 + i % 9) * Number(body[i])
+      check = check % 11
+      if (check === 10)
+         check = 0
+         for let i = 0; i < body.length; i++
+            check += (1 + (i + 2) % 9) * Number(body[i])
+      if (check % 11 % 10 !== Number(n[n.length - 1])) return "document.checksum"
+      return ""
+   expect:
+      validate("490693615"): ""
+      validate("488146717"): ""
+      validate("490693695"): "document.structure"
+      validate("488146767"): "document.structure"
+      validate("x!"): "document.format"

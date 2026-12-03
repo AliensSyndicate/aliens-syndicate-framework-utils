@@ -1,0 +1,18 @@
+# Japanese My Number (Digital Agency): twelve digits, the last one a modulus 11 check digit.
+Validator JpMyNumber:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{12}$/.test(n)) return "document.format"
+      let sum = 0
+      for let i = 0; i < 11; i++
+         const position = 11 - i
+         sum += Number(n[i]) * (position <= 6 ? position + 1 : position - 5)
+      const rest = sum % 11
+      if ((rest <= 1 ? 0 : 11 - rest) !== Number(n[11])) return "document.checksum"
+      return ""
+   expect:
+      validate("698630098979"): ""
+      validate("599681662960"): ""
+      validate("045389843820"): "document.checksum"
+      validate("058185939266"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,7 @@
+# Typing format of an IBAN in groups of four: two letters, two digits, then letters or digits. Letters are written in capitals.
+Mask Iban:
+   pattern: "AA99 **** **** **** **** **** **** **** **"
+   case: upper
+   expect:
+      apply("gb82west12345698765432"): "GB82 WEST 1234 5698 7654 32"
+      raw("GB82 WEST 1234 5698 7654 32"): "GB82WEST12345698765432"

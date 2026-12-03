@@ -1,0 +1,18 @@
+# Romanian CUI / CIF, the fiscal identification code (ANAF): two to ten digits, the last one a check digit. The RO prefix is accepted.
+Validator RoCui:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^RO/, "")
+      if (!/^[1-9]\d{1,9}$/.test(n)) return "document.format"
+      const weights = [7, 5, 3, 2, 1, 7, 5, 3, 2]
+      const body = n.slice(0, -1).padStart(9, "0")
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += weights[i] * Number(body[i])
+      if (10 * sum % 11 % 10 !== Number(n[n.length - 1])) return "document.checksum"
+      return ""
+   expect:
+      validate("69524"): ""
+      validate("83286"): ""
+      validate("29524"): "document.checksum"
+      validate("89286"): "document.checksum"
+      validate("x!"): "document.format"

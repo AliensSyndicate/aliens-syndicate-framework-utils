@@ -1,0 +1,12 @@
+# Maltese identity card number (Identity Malta Agency): up to seven digits and a letter (M, G, A, P, L, H, B or Z). There is no public check, so only the
+# structure is checked.
+Validator MtId:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^\d{1,7}[MGAPLHBZ]$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("1234567M"): ""
+      validate("12345678M"): "document.format"
+      validate("1234567X"): "document.format"
+      validate("x!"): "document.format"

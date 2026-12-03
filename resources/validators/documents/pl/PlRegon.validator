@@ -1,0 +1,24 @@
+# Polish REGON, the business registry number (GUS): nine digits, or fourteen for a local unit (whose first nine are also a valid REGON).
+Validator PlRegon:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^(\d{9}|\d{14})$/.test(n)) return "document.format"
+      const short = [8, 9, 2, 3, 4, 5, 6, 7]
+      const long = [2, 4, 8, 5, 0, 9, 7, 3, 6, 1, 2, 4, 8]
+      let sum = 0
+      const body = n.length === 9 ? short : long
+      for let i = 0; i < body.length; i++
+         sum += body[i] * Number(n[i])
+      if (sum % 11 % 10 !== Number(n[n.length - 1])) return "document.checksum"
+      if (n.length === 14)
+         let head = 0
+         for let i = 0; i < 8; i++
+            head += short[i] * Number(n[i])
+         if (head % 11 % 10 !== Number(n[8])) return "document.checksum"
+      return ""
+   expect:
+      validate("301303710"): ""
+      validate("450003978"): ""
+      validate("301353710"): "document.checksum"
+      validate("400003978"): "document.checksum"
+      validate("x!"): "document.format"

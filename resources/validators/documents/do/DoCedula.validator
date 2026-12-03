@@ -1,0 +1,14 @@
+# Dominican cédula de identidad y electoral (Junta Central Electoral): eleven digits with a Luhn check digit. A short list of numbers issued
+# before the rule are accepted by the issuer and are not accepted here.
+Validator DoCedula:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      if (!use.validate("Luhn", n).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("93313026630"): ""
+      validate("52502278709"): ""
+      validate("93317026630"): "document.checksum"
+      validate("59502278709"): "document.checksum"
+      validate("x!"): "document.format"

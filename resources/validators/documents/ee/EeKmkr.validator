@@ -1,0 +1,17 @@
+# Estonian KMKR, the VAT number (Maksu- ja Tolliamet): nine digits whose weighted sum (3, 7, 1) is a multiple of 10. The EE prefix is accepted.
+Validator EeKmkr:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "").toUpperCase().replace(/^EE/, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      const weights = [3, 7, 1, 3, 7, 1, 3, 7, 1]
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += weights[i] * Number(n[i])
+      if (sum % 10 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("715145357"): ""
+      validate("543855369"): ""
+      validate("705145357"): "document.checksum"
+      validate("543856369"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,11 @@
+# Qatari QID, the identity card number (Ministry of Interior): eleven digits, the first being 2 or 3 (the century), then the birth year, a three digit nationality code
+# and a serial. There is no public check digit, so only the structure is checked.
+Validator QaQid:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^[23]\d{10}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("28512345678"): ""
+      validate("18512345678"): "document.format"
+      validate("x!"): "document.format"

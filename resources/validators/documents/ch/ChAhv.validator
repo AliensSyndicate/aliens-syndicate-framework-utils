@@ -1,0 +1,16 @@
+# Swiss AHV / AVS number (Zentrale Ausgleichsstelle): thirteen digits starting with 756 and an EAN-13 check digit.
+Validator ChAhv:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.\-]/g, "")
+      if (!/^756\d{10}$/.test(n)) return "document.format"
+      let sum = 0
+      for let i = 0; i < 12; i++
+         sum += Number(n[i]) * (i % 2 === 0 ? 1 : 3)
+      if ((10 - (sum % 10)) % 10 !== Number(n[12])) return "document.checksum"
+      return ""
+   expect:
+      validate("7569550732296"): ""
+      validate("7560447496123"): ""
+      validate("7561731341876"): "document.checksum"
+      validate("7561687304098"): "document.checksum"
+      validate("x!"): "document.format"

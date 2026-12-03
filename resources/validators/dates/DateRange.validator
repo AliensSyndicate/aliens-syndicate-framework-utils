@@ -1,0 +1,17 @@
+# A period written as two ISO dates separated by a slash, start/end. Both must be real dates and the start cannot be after the end.
+Validator DateRange:
+   function validate(value: string): string
+      const parts = String(value).trim().split("/")
+      if (parts.length !== 2) return "range.format"
+      const start = use.validate("DateValue", parts[0])
+      const end = use.validate("DateValue", parts[1])
+      if (!start.valid) return start.code
+      if (!end.valid) return end.code
+      if (parts[0] > parts[1]) return "range.order"
+      return ""
+   expect:
+      validate("2024-01-01/2024-12-31"): ""
+      validate("2024-01-01/2024-01-01"): ""
+      validate("2024-12-31/2024-01-01"): "range.order"
+      validate("2024-01-01"): "range.format"
+      validate("2024-02-30/2024-03-01"): "date.invalid"

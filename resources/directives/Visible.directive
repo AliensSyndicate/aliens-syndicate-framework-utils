@@ -1,0 +1,11 @@
+# Tells when the element enters or leaves the visible part of the page: it sets data-visible to "true" or "false" and sends a
+# "visible" or "hidden" event. `threshold` is the fraction of the element that must show (0 to 1).
+Directive Visible:
+   input:
+      threshold: number = 0
+   function mount(element: element): void
+      element.__alienVisible = new IntersectionObserver(entries => entries.forEach(entry => element.setAttribute("data-visible", String(entry.isIntersecting)) || element.dispatchEvent(new CustomEvent(entry.isIntersecting ? "visible" : "hidden"))), { threshold })
+      element.__alienVisible.observe(element)
+   function unmount(element: element): void
+      element.__alienVisible.disconnect()
+      delete element.__alienVisible

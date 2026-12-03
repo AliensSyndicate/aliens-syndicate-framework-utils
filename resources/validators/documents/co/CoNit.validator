@@ -1,0 +1,20 @@
+# Colombian NIT (DIAN): 9 to 15 digits, the last one a modulus 11 check digit.
+Validator CoNit:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.\-]/g, "")
+      if (!/^\d{9,15}$/.test(n)) return "document.format"
+      const weights = [3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71]
+      const body = n.slice(0, -1)
+      let sum = 0
+      for let i = 0; i < body.length; i++
+         sum += Number(body[body.length - 1 - i]) * weights[i]
+      const rest = sum % 11
+      const digit = rest > 1 ? 11 - rest : rest
+      if (digit !== Number(n[n.length - 1])) return "document.checksum"
+      return ""
+   expect:
+      validate("4270814213"): ""
+      validate("7274988397"): ""
+      validate("6870007095"): "document.checksum"
+      validate("8957925985"): "document.checksum"
+      validate("x!"): "document.format"

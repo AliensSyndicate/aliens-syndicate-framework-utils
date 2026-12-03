@@ -1,0 +1,13 @@
+# Writes a percentage the way a locale writes it. The value is already a percentage: 12.5 becomes 12.5%.
+Pipe FormatPercent:
+   input:
+      locale: string = "en-US"
+      decimals: number = 0
+   function transform(value: string): string
+      const number = Number(String(value).replace(",", "."))
+      if (!Number.isFinite(number)) return String(value)
+      return new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(number / 100)
+   expect:
+      transform("12.5", decimals: 1): "12.5%"
+      transform("12.5"): "13%"
+      transform("12.5", locale: "pt-BR", decimals: 1): "12,5%"

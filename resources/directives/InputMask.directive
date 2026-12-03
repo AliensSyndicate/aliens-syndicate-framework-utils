@@ -1,0 +1,21 @@
+# Applies a mask to a text field while the user types, keeping the cursor next to the character just typed. `mask` is the name
+# of the mask; `country` and `type` select the variant of masks that depend on them (Document, PostalCode, Phone).
+Directive InputMask:
+   input:
+      mask: string
+      country: string = ""
+      type: string = ""
+   function mount(element: element): void
+      const extra = {}
+      if (country) extra.country = country
+      if (type) extra.type = type
+      element.__alienMask = function () {
+         const result = use.mask(mask, element.value, extra, { cursor: element.selectionStart ?? undefined })
+         element.value = result.value
+         if (document.activeElement === element) element.setSelectionRange(result.cursor, result.cursor)
+      }
+      element.addEventListener("input", element.__alienMask)
+      element.__alienMask()
+   function unmount(element: element): void
+      element.removeEventListener("input", element.__alienMask)
+      delete element.__alienMask

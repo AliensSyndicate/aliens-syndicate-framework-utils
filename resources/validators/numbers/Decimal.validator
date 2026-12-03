@@ -1,0 +1,21 @@
+# A decimal number written with a dot or a comma, with a limit on how many decimal places it may have and an optional range.
+Validator Decimal:
+   input:
+      places: number = 2
+      min: number = -999999999999
+      max: number = 999999999999
+   function validate(value: string): string
+      const text = String(value).trim().replace(",", ".")
+      const match = /^[+-]?\d{1,15}(?:\.(\d{1,15}))?$/.exec(text)
+      if (!match) return "number.format"
+      if ((match[1] ?? "").length > places) return "number.places"
+      const number = Number(text)
+      if (number < min) return "number.min"
+      if (number > max) return "number.max"
+      return ""
+   expect:
+      validate("10,50"): ""
+      validate("10.505"): "number.places"
+      validate("10.505", places: 3): ""
+      validate("abc"): "number.format"
+      validate("-1", min: 0): "number.min"

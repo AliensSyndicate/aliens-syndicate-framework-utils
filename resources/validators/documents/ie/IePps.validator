@@ -1,0 +1,17 @@
+# Irish PPS number (Department of Social Protection): seven digits, a check letter and an optional second letter.
+Validator IePps:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^\d{7}[A-W][A-IW]?$/.test(n)) return "document.format"
+      const second = n[8] ? (n[8] === "W" ? 0 : n.charCodeAt(8) - 64) : 0
+      let sum = 9 * second
+      for let i = 0; i < 7; i++
+         sum += Number(n[i]) * (8 - i)
+      if ("WABCDEFGHIJKLMNOPQRSTUV"[sum % 23] !== n[7]) return "document.checksum"
+      return ""
+   expect:
+      validate("1746289W"): ""
+      validate("8099953M"): ""
+      validate("6928368S"): "document.checksum"
+      validate("1076164U"): "document.checksum"
+      validate("x!"): "document.format"

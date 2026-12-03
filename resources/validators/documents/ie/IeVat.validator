@@ -1,0 +1,20 @@
+# Irish VAT number (Revenue): seven digits and one or two letters (or, in the old form, a digit, a letter or + or *, five digits and a letter),
+# the last letter being a modulus 23 check. The IE prefix is accepted.
+Validator IeVat:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^IE/, "")
+      const alphabet = "WABCDEFGHIJKLMNOPQRSTUV"
+      if (!/^\d/.test(n[0] ?? "") || !/^\d{5}$/.test(n.slice(2, 7))) return "document.format"
+      if (n.length !== 8 && n.length !== 9) return "document.format"
+      for letter of n.slice(7)
+         if (!alphabet.includes(letter)) return "document.format"
+      const calc = text => alphabet[(text.padStart(7, "0").slice(0, 7).split("").reduce((total, ch, i) => total + (8 - i) * Number(ch), 0) + 9 * alphabet.indexOf(text.padStart(7, "0").slice(7))) % 23]
+      if (/^\d{7}$/.test(n.slice(0, 7))) return n[7] === calc(n.slice(0, 7) + n.slice(8)) ? "" : "document.checksum"
+      if ("ABCDEFGHIJKLMNOPQRSTUVWXYZ+*".includes(n[1])) return n[7] === calc(n.slice(2, 7) + n[0]) ? "" : "document.checksum"
+      return "document.format"
+   expect:
+      validate("7788661G"): ""
+      validate("1072759F"): ""
+      validate("7781661G"): "document.checksum"
+      validate("1072459F"): "document.checksum"
+      validate("x!"): "document.format"

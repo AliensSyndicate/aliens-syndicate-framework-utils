@@ -1,0 +1,13 @@
+# United Kingdom National Insurance number (HMRC): two letters, six digits and an optional suffix letter A-D. HMRC never
+# uses the prefixes BG, GB, KN, NK, NT, TN or ZZ, nor the letters D, F, I, Q, U or V in the first position. There is no check digit.
+Validator GbNino:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z]\d{6}[A-D]?$/.test(n)) return "document.format"
+      if (/^(BG|GB|KN|NK|NT|TN|ZZ)/.test(n)) return "document.structure"
+      return ""
+   expect:
+      validate("AB123456C"): ""
+      validate("ab 12 34 56 c"): ""
+      validate("BG123456A"): "document.structure"
+      validate("DA123456A"): "document.format"

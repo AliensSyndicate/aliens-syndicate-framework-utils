@@ -1,0 +1,17 @@
+# North Macedonian EDB, the tax number (Public Revenue Office): thirteen digits, the last one a modulus 11 check digit. The MK prefix is accepted.
+Validator MkEdb:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^(MK|МК)/, "")
+      if (!/^\d{13}$/.test(n)) return "document.format"
+      const weights = [7, 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
+      let sum = 0
+      for let i = 0; i < 12; i++
+         sum += weights[i] * Number(n[i])
+      if ((((-sum) % 11) + 11) % 11 % 10 !== Number(n[12])) return "document.checksum"
+      return ""
+   expect:
+      validate("3430937724611"): ""
+      validate("6275388702363"): ""
+      validate("3430931724611"): "document.checksum"
+      validate("6275788702363"): "document.checksum"
+      validate("x!"): "document.format"

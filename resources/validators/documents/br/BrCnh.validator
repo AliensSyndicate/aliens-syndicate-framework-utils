@@ -1,0 +1,26 @@
+# Brazilian CNH, the driver's licence register number (Senatran / Detran): 11 digits, two check digits.
+Validator BrCnh:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.\-]/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      if (/^(\d)\1{10}$/.test(n)) return "document.structure"
+      let v = 0
+      for let i = 0; i < 9; i++
+         v += Number(n[i]) * (9 - i)
+      let first = v % 11
+      let discount = 0
+      if (first >= 10)
+         first = 0
+         discount = 2
+      v = 0
+      for let i = 0; i < 9; i++
+         v += Number(n[i]) * (i + 1)
+      let second = (v % 11) - discount
+      if (second < 0) second += 11
+      if (second >= 10) second = 0
+      if (first !== Number(n[9]) || second !== Number(n[10])) return "document.checksum"
+      return ""
+   expect:
+      validate("12345678900"): ""
+      validate("12345678901"): "document.checksum"
+      validate("11111111111"): "document.structure"

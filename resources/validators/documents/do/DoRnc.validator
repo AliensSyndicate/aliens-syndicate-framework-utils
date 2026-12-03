@@ -1,0 +1,18 @@
+# Dominican RNC, the taxpayer registry number (DGII): nine digits, the last one a modulus 11 check digit. A short list of old numbers that the
+# DGII accepts without the rule are not accepted here.
+Validator DoRnc:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      const weights = [7, 9, 8, 6, 5, 4, 3, 2]
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += weights[i] * Number(n[i])
+      if ((((10 - sum % 11) % 9) + 9) % 9 + 1 !== Number(n[8])) return "document.checksum"
+      return ""
+   expect:
+      validate("562696522"): ""
+      validate("751403013"): ""
+      validate("562296522"): "document.checksum"
+      validate("751403073"): "document.checksum"
+      validate("x!"): "document.format"

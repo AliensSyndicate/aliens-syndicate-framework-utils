@@ -1,0 +1,26 @@
+# Icelandic kennitala, the national identification number (Registers Iceland): ten digits, the birth date (DDMMYY, with 40 added to the day for a
+# company), a serial, a check digit and a century digit. This follows the published algorithm; no independent reference library was used to cross it.
+Validator IsKennitala:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      const weights = [3, 2, 7, 6, 5, 4, 3, 2]
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += weights[i] * Number(n[i])
+      const check = 11 - sum % 11
+      if ((check === 11 ? 0 : check) !== Number(n[8]) || check === 10) return "document.checksum"
+      const day = Number(n.slice(0, 2)) % 40
+      const month = Number(n.slice(2, 4))
+      const century = { 9: 1900, 0: 2000, 8: 1800 }[Number(n[9])]
+      if (!century) return "document.structure"
+      const year = century + Number(n.slice(4, 6))
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      return ""
+   expect:
+      validate("2911492359"): ""
+      validate("3105083228"): ""
+      validate("2911422359"): "document.checksum"
+      validate("7105083228"): "document.checksum"
+      validate("x!"): "document.format"

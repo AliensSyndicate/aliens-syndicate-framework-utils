@@ -1,0 +1,11 @@
+# Bosnian JMBG, the unique master citizen number: thirteen digits, the birth date (DDMMYYY), a region code and a modulus 11 check digit. It is the same
+# number, with the same rule, as the Slovenian EMŠO, so this reads SiEmso.
+Validator BaJmbg:
+   function validate(value: string): string
+      return use.validate("SiEmso", String(value)).code ?? ""
+   expect:
+      validate("2806135713190"): ""
+      validate("1605441848563"): ""
+      validate("2805135713190"): "document.checksum"
+      validate("1605741848563"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,12 @@
+# Brazilian RG, historic. Each state issued its own numbering and there is no national check digit, so only the shape is
+# checked: 5 to 10 digits, optionally followed by a digit or X. A match does not mean the RG exists.
+Validator BrRg:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.\-]/g, "").toUpperCase()
+      if (!/^\d{5,10}[0-9X]?$/.test(n)) return "document.format"
+      if (/^(\d)\1+$/.test(n)) return "document.structure"
+      return ""
+   expect:
+      validate("12.345.678-9"): ""
+      validate("1234"): "document.format"
+      validate("11111111"): "document.structure"

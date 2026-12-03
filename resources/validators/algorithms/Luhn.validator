@@ -1,0 +1,21 @@
+# Luhn check (ISO/IEC 7812) over a string of digits. Used by cards, the Canadian SIN, the Swedish personnummer, the
+# South African ID and others. It detects typing mistakes; it does not prove that a number was ever issued.
+Validator Luhn:
+   function validate(value: string): string
+      const n = String(value)
+      if (!/^\d{2,}$/.test(n)) return "format"
+      let sum = 0
+      let double = false
+      for let i = n.length - 1; i >= 0; i--
+         let digit = n.charCodeAt(i) - 48
+         if (double)
+            digit *= 2
+            if (digit > 9) digit -= 9
+         sum += digit
+         double = !double
+      if (sum % 10 !== 0) return "checksum"
+      return ""
+   expect:
+      validate("4539578763621486"): ""
+      validate("4539578763621487"): "checksum"
+      validate("12a4"): "format"

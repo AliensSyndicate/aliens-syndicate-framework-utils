@@ -1,0 +1,9 @@
+# Hides a card number for display: only the last four digits stay visible. Use it instead of ever showing a full number.
+Pipe MaskCard:
+   function transform(value: string): string
+      const digits = String(value).replace(/\D/g, "")
+      if (digits.length < 8) return "•".repeat(digits.length)
+      return "•".repeat(digits.length - 4).replace(/(.{4})(?=.)/g, "$1 ") + " " + digits.slice(-4)
+   expect:
+      transform("4539578763621486"): "•••• •••• •••• 1486"
+      transform("1234"): "••••"

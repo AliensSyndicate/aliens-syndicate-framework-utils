@@ -1,0 +1,17 @@
+# Portuguese NIF (Autoridade Tributária e Aduaneira): nine digits, the last one a modulus 11 check digit.
+Validator PtNif:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "")
+      if (!/^[1-9]\d{8}$/.test(n)) return "document.format"
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += Number(n[i]) * (9 - i)
+      const rest = 11 - (sum % 11)
+      if ((rest >= 10 ? 0 : rest) !== Number(n[8])) return "document.checksum"
+      return ""
+   expect:
+      validate("318781867"): ""
+      validate("948941057"): ""
+      validate("681521966"): "document.checksum"
+      validate("449110663"): "document.checksum"
+      validate("x!"): "document.format"

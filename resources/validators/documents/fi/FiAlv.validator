@@ -1,0 +1,18 @@
+# Finnish ALV number, the VAT number (Verohallinto), also the Y-tunnus without its prefix: eight digits whose weighted sum is a multiple of 11.
+# The FI prefix is accepted.
+Validator FiAlv:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^FI/, "")
+      if (!/^\d{8}$/.test(n)) return "document.format"
+      const weights = [7, 9, 10, 5, 8, 4, 2, 1]
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += weights[i] * Number(n[i])
+      if (sum % 11 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("03353039"): ""
+      validate("16918844"): ""
+      validate("03393039"): "document.checksum"
+      validate("16918804"): "document.checksum"
+      validate("x!"): "document.format"

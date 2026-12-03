@@ -1,0 +1,12 @@
+# Bangladeshi national ID (Election Commission): ten, thirteen or seventeen digits (the old seventeen digit form starts with the birth year). There is no
+# public check digit, so only the structure is checked.
+Validator BdNid:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^(\d{10}|\d{13}|\d{17})$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("1234567890"): ""
+      validate("19851234567890123"): ""
+      validate("12345"): "document.format"
+      validate("x!"): "document.format"

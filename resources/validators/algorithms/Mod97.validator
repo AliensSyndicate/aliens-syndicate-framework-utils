@@ -1,0 +1,16 @@
+# ISO 7064 MOD 97-10 over letters and digits (A=10 .. Z=35). The IBAN and the check of several tax numbers use it.
+Validator Mod97:
+   function validate(value: string): string
+      const n = String(value).toUpperCase()
+      if (!/^[0-9A-Z]{2,}$/.test(n)) return "format"
+      let remainder = 0
+      for (const char of n)
+         const code = char.charCodeAt(0)
+         const number = code >= 65 ? code - 55 : code - 48
+         remainder = (number > 9 ? remainder * 100 + number : remainder * 10 + number) % 97
+      if (remainder !== 1) return "checksum"
+      return ""
+   expect:
+      validate("01"): ""
+      validate("02"): "checksum"
+      validate("1-2"): "format"

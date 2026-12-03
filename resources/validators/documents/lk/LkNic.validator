@@ -1,0 +1,12 @@
+# Sri Lankan national identity card number (Department for Registration of Persons): nine digits and V or X (the old form), or twelve digits.
+# There is no public check digit, so only the structure is checked.
+Validator LkNic:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^(\d{9}[VX]|\d{12})$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("853400937V"): ""
+      validate("199512345678"): ""
+      validate("85340093"): "document.format"
+      validate("x!"): "document.format"

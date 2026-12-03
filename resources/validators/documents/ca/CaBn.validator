@@ -1,0 +1,15 @@
+# Canadian BN, the business number (Canada Revenue Agency): nine digits with a Luhn check digit, optionally followed by a program identifier
+# (RC, RM, RP or RT) and a four digit account number.
+Validator CaBn:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^\d{9}([A-Z]{2}\d{4})?$/.test(n)) return "document.format"
+      if (!use.validate("Luhn", n.slice(0, 9)).valid) return "document.checksum"
+      if (n.length === 15 && !["RC", "RM", "RP", "RT"].includes(n.slice(9, 11))) return "document.structure"
+      return ""
+   expect:
+      validate("435055603"): ""
+      validate("324960541"): ""
+      validate("434055603"): "document.checksum"
+      validate("324960501"): "document.checksum"
+      validate("x!"): "document.format"

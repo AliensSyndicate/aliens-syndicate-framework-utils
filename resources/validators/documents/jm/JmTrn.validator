@@ -1,0 +1,10 @@
+# Jamaican TRN, the taxpayer registration number (Tax Administration Jamaica): nine digits. There is no public check digit, so only the structure is checked.
+Validator JmTrn:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("123456789"): ""
+      validate("12345678"): "document.format"
+      validate("x!"): "document.format"

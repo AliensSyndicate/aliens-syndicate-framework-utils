@@ -1,0 +1,24 @@
+# Spanish CIF (Agencia Tributaria), the tax number of companies and organisations: a letter for the legal form, seven
+# digits and a control digit or letter. Both forms are accepted for every legal form: the Agency's own preference by legal form
+# (digit for A, B, E, H; letter for K, P, Q, R, S, N, W) is not enforced, because real numbers exist on both sides of it.
+Validator EsCif:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase()
+      if (!/^[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]$/.test(n)) return "document.format"
+      let sum = 0
+      for let i = 0; i < 7; i++
+         let d = Number(n[i + 1])
+         if (i % 2 === 0)
+            d *= 2
+            if (d > 9) d -= 9
+         sum += d
+      const control = (10 - (sum % 10)) % 10
+      const letter = "JABCDEFGHI"[control]
+      const last = n[8]
+      return last === String(control) || last === letter ? "" : "document.checksum"
+   expect:
+      validate("N07014483"): ""
+      validate("E0565777J"): ""
+      validate("K8548789N"): "document.format"
+      validate("B02130739"): "document.checksum"
+      validate("x!"): "document.format"

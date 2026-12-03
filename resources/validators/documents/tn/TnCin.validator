@@ -1,0 +1,13 @@
+# Tunisian national identity card number, the CIN (Ministry of the Interior): eight digits, the first being 0 or 1. There is no public check digit, so
+# only the structure is checked.
+Validator TnCin:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{8}$/.test(n)) return "document.format"
+      if (n[0] !== "0" && n[0] !== "1") return "document.structure"
+      return ""
+   expect:
+      validate("01234567"): ""
+      validate("12345678"): ""
+      validate("21234567"): "document.structure"
+      validate("x!"): "document.format"

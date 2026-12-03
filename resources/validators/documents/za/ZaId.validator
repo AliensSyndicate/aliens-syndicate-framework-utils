@@ -1,0 +1,18 @@
+# South African ID number (Department of Home Affairs): thirteen digits, a real birth date and a Luhn check digit.
+Validator ZaId:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{13}$/.test(n)) return "document.format"
+      const month = Number(n.slice(2, 4))
+      const day = Number(n.slice(4, 6))
+      const year = Number(n.slice(0, 2))
+      const real = [1900, 2000].some(base => new Date(Date.UTC(base + year, month - 1, day)).getUTCMonth() === month - 1 && new Date(Date.UTC(base + year, month - 1, day)).getUTCDate() === day)
+      if (!real) return "document.structure"
+      if (!use.validate("Luhn", n).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("5905263596079"): ""
+      validate("6711206075133"): ""
+      validate("8504758180435"): "document.structure"
+      validate("2560572212460"): "document.structure"
+      validate("x!"): "document.format"

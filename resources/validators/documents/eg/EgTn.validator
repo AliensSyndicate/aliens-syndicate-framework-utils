@@ -1,0 +1,12 @@
+# Egyptian tax number (Egyptian Tax Authority): nine digits, written with Western or Arabic-Indic digits. There is no public check digit, so only the
+# structure is checked.
+Validator EgTn:
+   function validate(value: string): string
+      const arabic = "٠١٢٣٤٥٦٧٨٩"
+      const n = String(value).replace(/[\s\-/]/g, "").split("").map(ch => arabic.includes(ch) ? String(arabic.indexOf(ch)) : ch).join("")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("599259676"): ""
+      validate("189790980"): ""
+      validate("x!"): "document.format"

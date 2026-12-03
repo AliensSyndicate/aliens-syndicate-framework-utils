@@ -1,0 +1,28 @@
+# Bulgarian EGN (Ministry of Interior): ten digits with a real birth date (the month encodes the century) and a modulus 11 check digit.
+Validator BgEgn:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      let year = 1900 + Number(n.slice(0, 2))
+      let month = Number(n.slice(2, 4))
+      const day = Number(n.slice(4, 6))
+      if (month > 40)
+         year += 100
+         month -= 40
+      else if (month > 20)
+         year -= 100
+         month -= 20
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      const weights = [2, 4, 8, 5, 10, 9, 7, 3, 6]
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += weights[i] * Number(n[i])
+      if (sum % 11 % 10 !== Number(n[9])) return "document.checksum"
+      return ""
+   expect:
+      validate("7411075800"): ""
+      validate("8208211552"): ""
+      validate("7411075700"): "document.checksum"
+      validate("8288211552"): "document.structure"
+      validate("x!"): "document.format"

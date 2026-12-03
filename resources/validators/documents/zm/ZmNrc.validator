@@ -1,0 +1,12 @@
+# Zambian National Registration Card number (Department of National Registration): six digits, two digits for the district and one more (NNNNNN/DD/C),
+# written with or without the slashes. There is no public check digit, so only the structure is checked.
+Validator ZmNrc:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-/]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("123456/12/1"): ""
+      validate("123456121"): ""
+      validate("123456/12"): "document.format"
+      validate("x!"): "document.format"

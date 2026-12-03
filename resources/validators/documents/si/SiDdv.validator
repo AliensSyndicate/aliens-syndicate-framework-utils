@@ -1,0 +1,18 @@
+# Slovenian ID za DDV, the VAT and tax number (FURS): eight digits, not starting with 0, the last one a modulus 11 check digit. The SI prefix is
+# accepted.
+Validator SiDdv:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^SI/, "")
+      if (!/^[1-9]\d{7}$/.test(n)) return "document.format"
+      let sum = 0
+      for let i = 0; i < 7; i++
+         sum += (8 - i) * Number(n[i])
+      const check = 11 - sum % 11
+      if ((check === 10 ? "0" : String(check)) !== n[7]) return "document.checksum"
+      return ""
+   expect:
+      validate("21978298"): ""
+      validate("52030903"): ""
+      validate("21977298"): "document.checksum"
+      validate("52038903"): "document.checksum"
+      validate("x!"): "document.format"

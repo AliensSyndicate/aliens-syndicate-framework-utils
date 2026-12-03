@@ -1,0 +1,242 @@
+# Postal code of a country (ISO 3166-1 alpha-2 in `country`, plus XK for Kosovo). The 249 ISO countries and territories are all
+# covered: 183 have a published shape and 67 use no postal code, so an empty value is accepted and anything else is
+# "postal.notUsed". Only the shape is checked, never whether the code is assigned. A code that is not an ISO country is "unsupported.country",
+# never valid. The table was written from the postal operators' public formats; there is no independent oracle for it (see docs/cobertura.md).
+Validator PostalCode:
+   input:
+      country: string
+   function validate(value: string): string
+      const code = String(country).trim().toUpperCase()
+      const text = String(value).trim().toUpperCase()
+      const none = [
+         "AE", "AG", "AO", "AW", "BF", "BI", "BJ", "BO", "BQ", "BS", "BV", "BW", "BZ", "CD", "CF", "CG", "CI", "CK", "CM",
+         "CW", "DJ", "DM", "ER", "FJ", "GA", "GD", "GH", "GM", "GQ", "GY", "HK", "JM", "KI", "KM", "KN", "KP", "LY", "ML",
+         "MO", "MR", "MW", "NA", "NR", "NU", "QA", "RW", "SB", "SC", "SL", "SO", "SR", "SS", "ST", "SX", "SY", "TD", "TF",
+         "TG", "TK", "TL", "TO", "TV", "UG", "VU", "WS", "YE", "ZW",
+      ]
+      if (none.includes(code)) return text === "" ? "" : "postal.notUsed"
+      const rules = [
+         "AD:AD\\d{3}", "AF:\\d{4}", "AI:AI-?2640", "AL:\\d{4}", "AM:\\d{4}", "AQ:BIQQ ?1ZZ", "AR:[A-Z]?\\d{4}([A-Z]{3})?",
+         "AS:96799(-\\d{4})?", "AT:\\d{4}", "AU:\\d{4}", "AX:22\\d{3}", "AZ:(AZ ?)?\\d{4}", "BA:\\d{5}", "BB:(BB)?\\d{5}", "BD:\\d{4}",
+         "BE:[1-9]\\d{3}", "BG:\\d{4}", "BH:\\d{3,4}", "BL:97133", "BM:[A-Z]{2} ?([A-Z]{2}|\\d{2})", "BN:[A-Z]{2} ?\\d{4}",
+         "BR:\\d{5}-?\\d{3}", "BT:\\d{5}", "BY:\\d{6}", "CA:[ABCEGHJ-NPRSTVXY]\\d[ABCEGHJ-NPRSTV-Z] ?\\d[ABCEGHJ-NPRSTV-Z]\\d",
+         "CC:6799", "CH:[1-9]\\d{3}", "CL:\\d{7}", "CN:\\d{6}", "CO:\\d{6}", "CR:\\d{5}", "CU:\\d{5}", "CV:\\d{4}", "CX:6798",
+         "CY:\\d{4}", "CZ:\\d{3} ?\\d{2}", "DE:\\d{5}", "DK:\\d{4}", "DO:\\d{5}", "DZ:\\d{5}", "EC:\\d{6}", "EE:\\d{5}", "EG:\\d{5}",
+         "EH:\\d{5}", "ES:(0[1-9]|[1-4]\\d|5[0-2])\\d{3}", "ET:\\d{4}", "FI:\\d{5}", "FK:FIQQ ?1ZZ", "FM:969\\d{2}(-\\d{4})?",
+         "FO:\\d{3}", "FR:\\d{5}",
+         "GB:(GIR ?0AA|[A-PR-UWYZ]([0-9]{1,2}|[A-HK-Y][0-9]([0-9ABEHMNPRV-Y])?|[0-9][A-HJKPS-UW]) ?[0-9][ABD-HJLNP-UW-Z]{2})",
+         "GE:\\d{4}", "GF:973\\d{2}", "GG:GY\\d{1,2} ?\\d[A-Z]{2}", "GI:GX11 ?1AA", "GL:\\d{4}", "GN:\\d{3}", "GP:971\\d{2}",
+         "GR:\\d{3} ?\\d{2}", "GS:SIQQ ?1ZZ", "GT:\\d{5}", "GU:969\\d{2}(-\\d{4})?", "GW:\\d{4}", "HM:7151", "HN:\\d{5}", "HR:\\d{5}",
+         "HT:\\d{4}", "HU:\\d{4}", "ID:\\d{5}", "IE:([AC-FHKNPRTV-Y]\\d{2}|D6W) ?[0-9AC-FHKNPRTV-Y]{4}", "IL:\\d{7}",
+         "IM:IM\\d{1,2} ?\\d[A-Z]{2}", "IN:[1-9]\\d{5}", "IO:BBND ?1ZZ", "IQ:\\d{5}", "IR:\\d{5}-?\\d{5}", "IS:\\d{3}", "IT:\\d{5}",
+         "JE:JE\\d{1,2} ?\\d[A-Z]{2}", "JO:\\d{5}", "JP:\\d{3}-?\\d{4}", "KE:\\d{5}", "KG:\\d{6}", "KH:\\d{5,6}", "KR:\\d{5}",
+         "KW:\\d{5}", "KY:KY\\d-\\d{4}", "KZ:\\d{6}", "LA:\\d{5}", "LB:\\d{4}( ?\\d{4})?", "LC:LC\\d{2} ?\\d{3}", "LI:\\d{4}",
+         "LK:\\d{5}", "LR:\\d{4}", "LS:\\d{3}", "LT:(LT-?)?\\d{5}", "LU:\\d{4}", "LV:(LV-?)?\\d{4}", "MA:\\d{5}", "MC:980\\d{2}",
+         "MD:(MD-?)?\\d{4}", "ME:\\d{5}", "MF:97150", "MG:\\d{3}", "MH:969\\d{2}(-\\d{4})?", "MK:\\d{4}", "MM:\\d{5}", "MN:\\d{5}",
+         "MP:969\\d{2}", "MQ:972\\d{2}", "MS:MSR ?\\d{4}", "MT:[A-Z]{3} ?\\d{2,4}", "MU:\\d{5}", "MV:\\d{5}", "MX:\\d{5}", "MY:\\d{5}",
+         "MZ:\\d{4}", "NC:988\\d{2}", "NE:\\d{4}", "NF:2899", "NG:\\d{6}", "NI:\\d{5}", "NL:[1-9]\\d{3} ?(?!SA|SD|SS)[A-Z]{2}",
+         "NO:\\d{4}", "NP:\\d{5}", "NZ:\\d{4}", "OM:\\d{3}", "PA:\\d{4}", "PE:\\d{5}", "PF:987\\d{2}", "PG:\\d{3}", "PH:\\d{4}",
+         "PK:\\d{5}", "PL:\\d{2}-\\d{3}", "PM:97500", "PN:PCRN ?1ZZ", "PR:00[679]\\d{2}(-\\d{4})?", "PS:P?\\d{3}", "PT:\\d{4}-\\d{3}",
+         "PW:96940(-\\d{4})?", "PY:\\d{4}", "RE:974\\d{2}", "RO:\\d{6}", "RS:\\d{5}", "RU:\\d{6}", "SA:\\d{5}(-\\d{4})?", "SD:\\d{5}",
+         "SE:\\d{3} ?\\d{2}", "SG:\\d{6}", "SH:(STHL|ASCN|TDCU) ?1ZZ", "SI:\\d{4}", "SJ:\\d{4}", "SK:\\d{3} ?\\d{2}", "SM:4789\\d",
+         "SN:\\d{5}", "SV:\\d{4}", "SZ:[HLMS]\\d{3}", "TC:TKCA ?1ZZ", "TH:\\d{5}", "TJ:\\d{6}", "TM:\\d{6}", "TN:\\d{4}", "TR:\\d{5}",
+         "TT:\\d{6}", "TW:\\d{3}(\\d{2,3})?", "TZ:\\d{5}", "UA:\\d{5}", "UM:96898", "US:\\d{5}(-\\d{4})?", "UY:\\d{5}", "UZ:\\d{6}",
+         "VA:00120", "VC:VC\\d{4}", "VE:\\d{4}", "VG:VG\\d{4}", "VI:008\\d{2}(-\\d{4})?", "VN:\\d{6}", "WF:986\\d{2}", "YT:976\\d{2}",
+         "ZA:\\d{4}", "ZM:\\d{5}", "XK:\\d{5}",
+      ]
+      const entry = rules.find(item => item.startsWith(code + ":"))
+      if (!entry) return "unsupported.country"
+      if (!new RegExp("^(?:" + entry.slice(3) + ")$").test(text)) return "postal.format"
+      return ""
+   expect:
+      validate("9021", country: "US"): "postal.format"
+      validate("1012 SA", country: "NL"): "postal.format"
+      validate("53013", country: "ES"): "postal.format"
+      validate("12345", country: "ZZ"): "unsupported.country"
+      validate("12345", country: "AE"): "postal.notUsed"
+      validate("12345", country: "XX"): "unsupported.country"
+      validate("90210-1234", country: "us"): ""
+      validate("01310100", country: "BR"): ""
+      validate("AD500", country: "AD"): ""
+      validate("1001", country: "AF"): ""
+      validate("AI-2640", country: "AI"): ""
+      validate("1001", country: "AL"): ""
+      validate("0010", country: "AM"): ""
+      validate("BIQQ 1ZZ", country: "AQ"): ""
+      validate("C1425DKF", country: "AR"): ""
+      validate("96799", country: "AS"): ""
+      validate("1010", country: "AT"): ""
+      validate("2000", country: "AU"): ""
+      validate("22100", country: "AX"): ""
+      validate("AZ1000", country: "AZ"): ""
+      validate("71000", country: "BA"): ""
+      validate("BB11000", country: "BB"): ""
+      validate("1000", country: "BD"): ""
+      validate("1000", country: "BE"): ""
+      validate("1000", country: "BG"): ""
+      validate("317", country: "BH"): ""
+      validate("97133", country: "BL"): ""
+      validate("HM 12", country: "BM"): ""
+      validate("BS8711", country: "BN"): ""
+      validate("01310-100", country: "BR"): ""
+      validate("11001", country: "BT"): ""
+      validate("220030", country: "BY"): ""
+      validate("K1A 0B1", country: "CA"): ""
+      validate("6799", country: "CC"): ""
+      validate("8001", country: "CH"): ""
+      validate("8320000", country: "CL"): ""
+      validate("100000", country: "CN"): ""
+      validate("110111", country: "CO"): ""
+      validate("10101", country: "CR"): ""
+      validate("10400", country: "CU"): ""
+      validate("7600", country: "CV"): ""
+      validate("6798", country: "CX"): ""
+      validate("1010", country: "CY"): ""
+      validate("110 00", country: "CZ"): ""
+      validate("10115", country: "DE"): ""
+      validate("1050", country: "DK"): ""
+      validate("10101", country: "DO"): ""
+      validate("16000", country: "DZ"): ""
+      validate("170150", country: "EC"): ""
+      validate("10111", country: "EE"): ""
+      validate("11511", country: "EG"): ""
+      validate("70000", country: "EH"): ""
+      validate("28013", country: "ES"): ""
+      validate("1000", country: "ET"): ""
+      validate("00100", country: "FI"): ""
+      validate("FIQQ 1ZZ", country: "FK"): ""
+      validate("96941", country: "FM"): ""
+      validate("100", country: "FO"): ""
+      validate("75008", country: "FR"): ""
+      validate("SW1A 1AA", country: "GB"): ""
+      validate("0105", country: "GE"): ""
+      validate("97300", country: "GF"): ""
+      validate("GY1 1AA", country: "GG"): ""
+      validate("GX11 1AA", country: "GI"): ""
+      validate("3900", country: "GL"): ""
+      validate("001", country: "GN"): ""
+      validate("97100", country: "GP"): ""
+      validate("105 57", country: "GR"): ""
+      validate("SIQQ 1ZZ", country: "GS"): ""
+      validate("01001", country: "GT"): ""
+      validate("96910", country: "GU"): ""
+      validate("1000", country: "GW"): ""
+      validate("7151", country: "HM"): ""
+      validate("11101", country: "HN"): ""
+      validate("10000", country: "HR"): ""
+      validate("6110", country: "HT"): ""
+      validate("1051", country: "HU"): ""
+      validate("10110", country: "ID"): ""
+      validate("D02 X285", country: "IE"): ""
+      validate("9100001", country: "IL"): ""
+      validate("IM1 1AA", country: "IM"): ""
+      validate("110001", country: "IN"): ""
+      validate("BBND 1ZZ", country: "IO"): ""
+      validate("10001", country: "IQ"): ""
+      validate("11369-12345", country: "IR"): ""
+      validate("101", country: "IS"): ""
+      validate("00100", country: "IT"): ""
+      validate("JE2 3AB", country: "JE"): ""
+      validate("11118", country: "JO"): ""
+      validate("100-0001", country: "JP"): ""
+      validate("00100", country: "KE"): ""
+      validate("720001", country: "KG"): ""
+      validate("12000", country: "KH"): ""
+      validate("03187", country: "KR"): ""
+      validate("13001", country: "KW"): ""
+      validate("KY1-1100", country: "KY"): ""
+      validate("050000", country: "KZ"): ""
+      validate("01000", country: "LA"): ""
+      validate("1107 2020", country: "LB"): ""
+      validate("LC04 101", country: "LC"): ""
+      validate("9490", country: "LI"): ""
+      validate("00100", country: "LK"): ""
+      validate("1000", country: "LR"): ""
+      validate("100", country: "LS"): ""
+      validate("LT-01100", country: "LT"): ""
+      validate("1009", country: "LU"): ""
+      validate("LV-1050", country: "LV"): ""
+      validate("10000", country: "MA"): ""
+      validate("98000", country: "MC"): ""
+      validate("MD-2001", country: "MD"): ""
+      validate("81000", country: "ME"): ""
+      validate("97150", country: "MF"): ""
+      validate("101", country: "MG"): ""
+      validate("96960", country: "MH"): ""
+      validate("1000", country: "MK"): ""
+      validate("11181", country: "MM"): ""
+      validate("15160", country: "MN"): ""
+      validate("96950", country: "MP"): ""
+      validate("97200", country: "MQ"): ""
+      validate("MSR 1110", country: "MS"): ""
+      validate("VLT 1117", country: "MT"): ""
+      validate("11302", country: "MU"): ""
+      validate("20026", country: "MV"): ""
+      validate("06600", country: "MX"): ""
+      validate("50450", country: "MY"): ""
+      validate("1100", country: "MZ"): ""
+      validate("98800", country: "NC"): ""
+      validate("8001", country: "NE"): ""
+      validate("2899", country: "NF"): ""
+      validate("100001", country: "NG"): ""
+      validate("11001", country: "NI"): ""
+      validate("1012 AB", country: "NL"): ""
+      validate("0150", country: "NO"): ""
+      validate("44600", country: "NP"): ""
+      validate("6011", country: "NZ"): ""
+      validate("112", country: "OM"): ""
+      validate("0801", country: "PA"): ""
+      validate("15001", country: "PE"): ""
+      validate("98714", country: "PF"): ""
+      validate("111", country: "PG"): ""
+      validate("1000", country: "PH"): ""
+      validate("44000", country: "PK"): ""
+      validate("00-001", country: "PL"): ""
+      validate("97500", country: "PM"): ""
+      validate("PCRN 1ZZ", country: "PN"): ""
+      validate("00901", country: "PR"): ""
+      validate("601", country: "PS"): ""
+      validate("1000-001", country: "PT"): ""
+      validate("96940", country: "PW"): ""
+      validate("1209", country: "PY"): ""
+      validate("97400", country: "RE"): ""
+      validate("010011", country: "RO"): ""
+      validate("11000", country: "RS"): ""
+      validate("101000", country: "RU"): ""
+      validate("11564", country: "SA"): ""
+      validate("11111", country: "SD"): ""
+      validate("111 22", country: "SE"): ""
+      validate("018956", country: "SG"): ""
+      validate("STHL 1ZZ", country: "SH"): ""
+      validate("1000", country: "SI"): ""
+      validate("9170", country: "SJ"): ""
+      validate("811 01", country: "SK"): ""
+      validate("47890", country: "SM"): ""
+      validate("10200", country: "SN"): ""
+      validate("1101", country: "SV"): ""
+      validate("H100", country: "SZ"): ""
+      validate("TKCA 1ZZ", country: "TC"): ""
+      validate("10110", country: "TH"): ""
+      validate("734025", country: "TJ"): ""
+      validate("744000", country: "TM"): ""
+      validate("1000", country: "TN"): ""
+      validate("34000", country: "TR"): ""
+      validate("100001", country: "TT"): ""
+      validate("10048", country: "TW"): ""
+      validate("11101", country: "TZ"): ""
+      validate("01001", country: "UA"): ""
+      validate("96898", country: "UM"): ""
+      validate("90210", country: "US"): ""
+      validate("11000", country: "UY"): ""
+      validate("100000", country: "UZ"): ""
+      validate("00120", country: "VA"): ""
+      validate("VC0100", country: "VC"): ""
+      validate("1010", country: "VE"): ""
+      validate("VG1110", country: "VG"): ""
+      validate("00802", country: "VI"): ""
+      validate("100000", country: "VN"): ""
+      validate("98600", country: "WF"): ""
+      validate("97600", country: "YT"): ""
+      validate("0001", country: "ZA"): ""
+      validate("10101", country: "ZM"): ""
+      validate("10000", country: "XK"): ""

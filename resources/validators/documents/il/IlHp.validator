@@ -1,0 +1,14 @@
+# Israeli HP, the company registration number (Registrar of Companies): nine digits that start with 5 and pass the Luhn check.
+Validator IlHp:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{9}$/.test(n) || Number(n) <= 0) return "document.format"
+      if (n[0] !== "5") return "document.structure"
+      if (!use.validate("Luhn", n).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("594701310"): ""
+      validate("512808999"): ""
+      validate("599701310"): "document.checksum"
+      validate("912808999"): "document.structure"
+      validate("x!"): "document.format"

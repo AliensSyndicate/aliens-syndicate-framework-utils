@@ -1,0 +1,21 @@
+# Israeli identity number, teudat zehut (Population and Immigration Authority): up to nine digits (shorter numbers are padded
+# with zeros) with a Luhn-style check.
+Validator IlTeudatZehut:
+   function validate(value: string): string
+      const raw = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{5,9}$/.test(raw)) return "document.format"
+      const n = raw.padStart(9, "0")
+      if (n === "000000000") return "document.structure"
+      let sum = 0
+      for let i = 0; i < 9; i++
+         let v = Number(n[i]) * (i % 2 === 0 ? 1 : 2)
+         if (v > 9) v -= 9
+         sum += v
+      if (sum % 10 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("980487342"): ""
+      validate("892122375"): ""
+      validate("343633797"): "document.checksum"
+      validate("442675196"): "document.checksum"
+      validate("x!"): "document.format"

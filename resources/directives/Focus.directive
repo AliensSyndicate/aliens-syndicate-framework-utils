@@ -1,0 +1,7 @@
+# Puts the keyboard focus on the element when it appears. With `select`, the text of a field is selected too.
+Directive Focus:
+   input:
+      select: boolean = false
+   function mount(element: element): void
+      element.focus()
+      if (select && typeof element.select === "function") element.select()

@@ -1,0 +1,16 @@
+# Serbian PIB, the tax identification number (Tax Administration): nine digits that pass the ISO 7064 modulus 11,10 check.
+Validator RsPib:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      let check = 5
+      for let i = 0; i < 9; i++
+         check = ((check || 10) * 2 % 11 + Number(n[i])) % 10
+      if (check !== 1) return "document.checksum"
+      return ""
+   expect:
+      validate("986638992"): ""
+      validate("437874202"): ""
+      validate("986638990"): "document.checksum"
+      validate("437874802"): "document.checksum"
+      validate("x!"): "document.format"

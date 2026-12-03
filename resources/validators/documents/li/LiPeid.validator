@@ -1,0 +1,11 @@
+# Liechtenstein PEID, the person and company identification number (Amt für Statistik): four to twelve digits, leading zeros dropped. There is no
+# check digit, so only the structure is checked.
+Validator LiPeid:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.]/g, "").replace(/^0+/, "")
+      if (!/^\d{4,12}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("25735"): ""
+      validate("66267"): ""
+      validate("x!"): "document.format"

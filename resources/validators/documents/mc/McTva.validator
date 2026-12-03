@@ -1,0 +1,14 @@
+# Monaco TVA number, the VAT number: the French TVA number whose SIREN part is 000 (Monaco companies are registered under the French scheme).
+Validator McTva:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase().replace(/^FR/, "")
+      const answer = use.validate("FrTva", n)
+      if (!answer.valid) return answer.code ?? "document.format"
+      if (n.slice(2, 5) !== "000") return "document.structure"
+      return ""
+   expect:
+      validate("58000167211"): ""
+      validate("77000038854"): ""
+      validate("12345678901"): "document.checksum"
+      validate("1234567890"): "document.format"
+      validate("x!"): "document.format"

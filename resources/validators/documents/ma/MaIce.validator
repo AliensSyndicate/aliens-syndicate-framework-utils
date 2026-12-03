@@ -1,0 +1,13 @@
+# Moroccan ICE, the common company identifier (DGI): fifteen digits that are a multiple of 97.
+Validator MaIce:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^\d{15}$/.test(n)) return "document.format"
+      if (Number(n) % 97 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("729887700576905"): ""
+      validate("436994357527629"): ""
+      validate("729887780576905"): "document.checksum"
+      validate("736994357527629"): "document.checksum"
+      validate("x!"): "document.format"

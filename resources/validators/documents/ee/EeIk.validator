@@ -1,0 +1,30 @@
+# Estonian isikukood (Rahvastikuregister): eleven digits, the first gives sex and century, then the birth date and a check digit that tries two
+# weightings.
+Validator EeIk:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      const centuries = { 1: 1800, 2: 1800, 3: 1900, 4: 1900, 5: 2000, 6: 2000, 7: 2100, 8: 2100 }
+      if (!centuries[n[0]]) return "document.structure"
+      const year = centuries[n[0]] + Number(n.slice(1, 3))
+      const month = Number(n.slice(3, 5))
+      const day = Number(n.slice(5, 7))
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      let check = 0
+      for let i = 0; i < 10; i++
+         check += (i % 9 + 1) * Number(n[i])
+      check = check % 11
+      if (check === 10)
+         check = 0
+         for let i = 0; i < 10; i++
+            check += ((i + 2) % 9 + 1) * Number(n[i])
+         check = check % 11
+      if (check % 10 !== Number(n[10])) return "document.checksum"
+      return ""
+   expect:
+      validate("19503303450"): ""
+      validate("43907263966"): ""
+      validate("39503303450"): "document.checksum"
+      validate("03907263966"): "document.structure"
+      validate("x!"): "document.format"

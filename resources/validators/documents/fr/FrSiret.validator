@@ -1,0 +1,20 @@
+# French SIRET, the establishment identifier (INSEE): a SIREN and a five digit establishment number, 14 digits in all with a Luhn check digit.
+# The La Poste establishments (356000000...) use the digit sum modulo 5 instead.
+Validator FrSiret:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.]/g, "")
+      if (!/^\d{14}$/.test(n)) return "document.format"
+      if (n.startsWith("356000000") && n !== "35600000000048")
+         let sum = 0
+         for digit of n
+            sum += Number(digit)
+         if (sum % 5 !== 0) return "document.checksum"
+      else if (!use.validate("Luhn", n).valid) return "document.checksum"
+      if (!use.validate("FrSiren", n.slice(0, 9)).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("71401553494265"): ""
+      validate("25193388340246"): ""
+      validate("71401553694265"): "document.checksum"
+      validate("25193388380246"): "document.checksum"
+      validate("x!"): "document.format"

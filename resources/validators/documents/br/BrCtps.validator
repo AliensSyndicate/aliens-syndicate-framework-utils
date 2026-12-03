@@ -1,0 +1,7 @@
+# Brazilian digital CTPS (Carteira de Trabalho Digital): its number is the holder's CPF, so the rule is the CPF's, kept in one place.
+Validator BrCtps:
+   rules:
+      BrCpf: true
+   expect:
+      validate("111.444.777-35"): ""
+      validate("000.000.000-00"): "document.structure"

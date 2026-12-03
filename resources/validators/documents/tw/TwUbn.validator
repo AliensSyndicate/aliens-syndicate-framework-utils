@@ -1,0 +1,20 @@
+# Taiwanese UBN, the unified business number (Ministry of Finance): eight digits whose weighted digit sum is a multiple of 10 (or 9 when the
+# seventh digit is 7).
+Validator TwUbn:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{8}$/.test(n)) return "document.format"
+      const weights = [1, 2, 1, 2, 1, 2, 4, 1]
+      let sum = 0
+      for let i = 0; i < 8; i++
+         for digit of String(weights[i] * Number(n[i]))
+            sum += Number(digit)
+      const rest = sum % 10
+      if (!(rest === 0 || (rest === 9 && n[6] === "7"))) return "document.checksum"
+      return ""
+   expect:
+      validate("45209519"): ""
+      validate("56318078"): ""
+      validate("55209519"): "document.checksum"
+      validate("56318098"): "document.checksum"
+      validate("x!"): "document.format"

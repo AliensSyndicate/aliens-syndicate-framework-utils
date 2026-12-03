@@ -1,0 +1,17 @@
+# Tanzanian NIDA number, the national identification number (National Identification Authority): twenty digits that start with the birth date (YYYYMMDD).
+# There is no public check digit, so the structure and the date are checked.
+Validator TzNida:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{20}$/.test(n)) return "document.format"
+      const year = Number(n.slice(0, 4))
+      const month = Number(n.slice(4, 6))
+      const day = Number(n.slice(6, 8))
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      return ""
+   expect:
+      validate("19900101123456789012"): ""
+      validate("19901301123456789012"): "document.structure"
+      validate("1990"): "document.format"
+      validate("x!"): "document.format"

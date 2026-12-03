@@ -1,0 +1,19 @@
+# Account username: letters, digits and the separators . _ -, starting and ending with a letter or digit, with no two
+# separators in a row. Length is configurable.
+Validator Username:
+   input:
+      minLength: number = 3
+      maxLength: number = 32
+   function validate(value: string): string
+      const text = String(value)
+      if (text.length < minLength) return "username.short"
+      if (text.length > maxLength) return "username.long"
+      if (!/^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$/.test(text)) return "username.format"
+      return ""
+   expect:
+      validate("ana.silva_01"): ""
+      validate("ab"): "username.short"
+      validate("ana..silva"): "username.format"
+      validate("-ana"): "username.format"
+      validate("ana silva"): "username.format"
+      validate("anasilva", maxLength: 5): "username.long"

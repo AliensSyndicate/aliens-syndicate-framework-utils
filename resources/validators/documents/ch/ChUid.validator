@@ -1,0 +1,19 @@
+# Swiss UID, the business identification number (Federal Statistical Office): CHE and nine digits, the last one a modulus 11 check digit. The nine
+# digits alone are accepted.
+Validator ChUid:
+   function validate(value: string): string
+      let n = String(value).replace(/[\s\-.]/g, "").toUpperCase()
+      if (/^\d{9}$/.test(n)) n = "CHE" + n
+      if (!/^CHE\d{9}$/.test(n)) return "document.format"
+      const weights = [5, 4, 3, 2, 7, 6, 5, 4]
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += weights[i] * Number(n[i + 3])
+      if (String((((11 - sum) % 11) + 11) % 11) !== n[11]) return "document.checksum"
+      return ""
+   expect:
+      validate("764871490"): ""
+      validate("334280744"): ""
+      validate("764872490"): "document.checksum"
+      validate("734280744"): "document.checksum"
+      validate("x!"): "document.format"

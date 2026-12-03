@@ -1,0 +1,23 @@
+# Czech and Slovak rodné číslo (birth number): nine digits (before 1954) or ten with a modulus 11 check digit; the month adds 50 for women and
+# 20 more when the day numbers ran out, and the date has to be real.
+Validator CzRc:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s/]/g, "").toUpperCase()
+      if (!/^\d{9,10}$/.test(n)) return "document.format"
+      let year = 1900 + Number(n.slice(0, 2))
+      const month = Number(n.slice(2, 4)) % 50 % 20
+      const day = Number(n.slice(4, 6))
+      if (n.length === 9)
+         if (year >= 1980) year -= 100
+         if (year > 1953) return "document.format"
+      else if (year < 1954) year += 100
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      if (n.length === 10 && Number(n.slice(0, 9)) % 11 % 10 !== Number(n[9])) return "document.checksum"
+      return ""
+   expect:
+      validate("454705487"): ""
+      validate("997502909"): ""
+      validate("754705487"): "document.format"
+      validate("996502909"): "document.structure"
+      validate("x!"): "document.format"

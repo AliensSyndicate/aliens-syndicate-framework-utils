@@ -1,0 +1,5 @@
+# Keeps only digits, up to twenty. Useful for codes and numbers typed with any separator.
+Mask Digits:
+   pattern: "99999999999999999999"
+   expect:
+      apply("12-34 56"): "123456"

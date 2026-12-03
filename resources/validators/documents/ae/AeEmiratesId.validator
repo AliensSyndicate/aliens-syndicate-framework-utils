@@ -1,0 +1,14 @@
+# United Arab Emirates Emirates ID (Federal Authority for Identity, Citizenship, Customs and Port Security): fifteen digits that start with 784, the
+# birth year, a serial and a Luhn check digit. This follows the published structure; no independent reference library was used to cross it.
+Validator AeEmiratesId:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^784\d{12}$/.test(n)) return "document.format"
+      if (!use.validate("Luhn", n).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("784771351172315"): ""
+      validate("784599868675771"): ""
+      validate("784771351972315"): "document.checksum"
+      validate("984599868675771"): "document.format"
+      validate("x!"): "document.format"

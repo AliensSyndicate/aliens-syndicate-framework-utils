@@ -1,0 +1,18 @@
+# Guatemalan NIT, the tax number (SAT): up to twelve characters, leading zeros dropped, the last one a modulus 11 check digit (K stands for 10).
+Validator GtNit:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^0+/, "")
+      if (n.length < 2 || n.length > 12 || !/^\d*[\dK]$/.test(n) || !/^\d+$/.test(n.slice(0, -1))) return "document.format"
+      let sum = 0
+      const body = n.slice(0, -1)
+      for let i = 0; i < body.length; i++
+         sum += (i + 2) * Number(body[body.length - 1 - i])
+      const check = ((-sum % 11) + 11) % 11
+      if ((check === 10 ? "K" : String(check)) !== n[n.length - 1]) return "document.checksum"
+      return ""
+   expect:
+      validate("43710"): ""
+      validate("40681"): ""
+      validate("13710"): "document.checksum"
+      validate("40621"): "document.checksum"
+      validate("x!"): "document.format"

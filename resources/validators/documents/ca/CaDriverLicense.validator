@@ -1,0 +1,23 @@
+# Canadian driver's licence number. Each province sets its own format and formats changed over time, so this checks the
+# shape the province allows and nothing more: a match does not mean the licence exists. The province (two letters) is required.
+Validator CaDriverLicense:
+   input:
+      region: string
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      const province = String(region).trim().toUpperCase()
+      const formats = [
+         "AB:\\d{6,9}", "BC:\\d{7}", "MB:[A-Z]{2}[A-Z0-9*]{10}[A-Z0-9]|[A-Z]{4}\\d{8}", "NB:\\d{5,7}", "NL:[A-Z]\\d{9}", "NS:[A-Z]{1,5}\\d{9}",
+         "NT:\\d{6}", "NU:\\d{6}", "ON:[A-Z]\\d{14}", "PE:\\d{1,6}", "QC:[A-Z]\\d{12}", "SK:\\d{8}", "YT:\\d{1,6}",
+      ]
+      const entry = formats.find(item => item.startsWith(province + ":"))
+      if (!province) return "unsupported.region"
+      if (!entry) return "unsupported.region"
+      if (!/^[A-Z0-9*]{1,15}$/.test(n)) return "document.format"
+      if (!new RegExp("^(?:" + entry.slice(3) + ")$").test(n)) return "document.format"
+      return ""
+   expect:
+      validate("A12345678901234", region: "ON"): ""
+      validate("A1234", region: "ON"): "document.format"
+      validate("1234567", region: "BC"): ""
+      validate("1234567", region: "ZZ"): "unsupported.region"

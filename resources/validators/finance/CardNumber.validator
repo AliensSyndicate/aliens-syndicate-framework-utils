@@ -1,0 +1,36 @@
+# Payment card number (ISO/IEC 7812): 12 to 19 digits with a Luhn check, optionally limited to one brand. The brands known here
+# are visa, mastercard, amex, discover, diners, jcb and unionpay; another brand name is "unsupported.brand". A valid number
+# is well formed; it does not prove the card exists, has funds or is yours. Never store or log a full card number.
+Validator CardNumber:
+   input:
+      brand: string = ""
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{12,19}$/.test(n)) return "card.format"
+      if (!use.validate("Luhn", n).valid) return "card.checksum"
+      const prefix = Number(n.slice(0, 6))
+      const pairs = {
+         visa: /^4(\d{12}|\d{15}|\d{18})$/,
+         mastercard: /^(5[1-5]\d{14}|2(2[2-9]\d|[3-6]\d\d|7[01]\d|720)\d{12})$/,
+         amex: /^3[47]\d{13}$/,
+         discover: /^(6011\d{12,15}|65\d{14,17}|64[4-9]\d{13,16})$/,
+         diners: /^(3(0[0-5]|09|[689]\d)\d{11,16})$/,
+         jcb: /^35(2[89]|[3-8]\d)\d{12,15}$/,
+         unionpay: /^62\d{14,17}$/,
+      }
+      const wanted = String(brand).trim().toLowerCase()
+      if (!wanted) return ""
+      if (!Object.hasOwn(pairs, wanted)) return "unsupported.brand"
+      if (!pairs[wanted].test(n)) return "card.brand"
+      return ""
+   expect:
+      validate("4539 5787 6362 1486"): ""
+      validate("4539 5787 6362 1486", brand: "visa"): ""
+      validate("4539 5787 6362 1486", brand: "mastercard"): "card.brand"
+      validate("5555 5555 5555 4444", brand: "mastercard"): ""
+      validate("3782 822463 10005", brand: "amex"): ""
+      validate("6011 1111 1111 1117", brand: "discover"): ""
+      validate("3530 1113 3330 0000", brand: "jcb"): ""
+      validate("4539 5787 6362 1487"): "card.checksum"
+      validate("4539578763621486", brand: "elo"): "unsupported.brand"
+      validate("4539"): "card.format"

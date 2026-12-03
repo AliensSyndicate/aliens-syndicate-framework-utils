@@ -1,0 +1,17 @@
+# Mozambican NUIT, the tax identification number (Autoridade Tributária): nine digits, the last one a modulus 11 check digit.
+Validator MzNuit:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      const weights = [8, 9, 4, 5, 6, 7, 8, 9]
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += weights[i] * Number(n[i])
+      if ("01234567891"[sum % 11] !== n[8]) return "document.checksum"
+      return ""
+   expect:
+      validate("478393342"): ""
+      validate("636611931"): ""
+      validate("278393342"): "document.checksum"
+      validate("696611931"): "document.checksum"
+      validate("x!"): "document.format"

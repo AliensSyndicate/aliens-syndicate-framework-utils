@@ -1,0 +1,13 @@
+# A time of day written as HH:MM or HH:MM:SS on the 24-hour clock.
+Validator TimeValue:
+   function validate(value: string): string
+      const text = String(value).trim()
+      const match = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(text)
+      if (!match) return "time.format"
+      if (Number(match[1]) > 23 || Number(match[2]) > 59 || Number(match[3] ?? 0) > 59) return "time.invalid"
+      return ""
+   expect:
+      validate("23:59"): ""
+      validate("07:30:15"): ""
+      validate("24:00"): "time.invalid"
+      validate("7:30"): "time.format"

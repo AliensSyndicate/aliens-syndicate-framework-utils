@@ -1,0 +1,19 @@
+# French TVA number, the VAT number (DGFiP): two check characters followed by the SIREN. The FR prefix is accepted.
+Validator FrTva:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase().replace(/^FR/, "")
+      const alphabet = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"
+      if (n.length !== 11 || !alphabet.includes(n[0]) || !alphabet.includes(n[1]) || !/^\d{9}$/.test(n.slice(2))) return "document.format"
+      if (n.slice(2, 5) !== "000" && !use.validate("FrSiren", n.slice(2)).valid) return "document.checksum"
+      if (/^\d{2}$/.test(n.slice(0, 2)))
+         if (Number(n.slice(0, 2)) !== Number(n.slice(2) + "12") % 97) return "document.checksum"
+         return ""
+      const check = /^\d$/.test(n[0]) ? alphabet.indexOf(n[0]) * 24 + alphabet.indexOf(n[1]) - 10 : alphabet.indexOf(n[0]) * 34 + alphabet.indexOf(n[1]) - 100
+      if ((Number(n.slice(2)) + 1 + Math.floor(check / 11)) % 11 !== check % 11) return "document.checksum"
+      return ""
+   expect:
+      validate("22574542999"): ""
+      validate("88350295705"): ""
+      validate("22574542499"): "document.checksum"
+      validate("88350295700"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,23 @@
+# Malaysian MyKad / NRIC (National Registration Department): twelve digits, the birth date (YYMMDD), a two-digit place of birth code and four
+# more digits. There is no check digit, so the structure, the date and the place code are checked.
+Validator MyNric:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-*]/g, "")
+      if (!/^\d{12}$/.test(n)) return "document.format"
+      const month = Number(n.slice(2, 4))
+      const day = Number(n.slice(4, 6))
+      let year = 1900 + Number(n.slice(0, 2))
+      let date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day)
+         year += 100
+         date = new Date(Date.UTC(year, month - 1, day))
+         if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      const places = "01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 71 72 74 75 76 77 78 79 82 83 84 85 86 87 88 89 90 91 92 93 98 99".split(" ")
+      if (!places.includes(n.slice(6, 8))) return "document.structure"
+      return ""
+   expect:
+      validate("390923741923"): ""
+      validate("330320331407"): ""
+      validate("392923741923"): "document.structure"
+      validate("330320731407"): "document.structure"
+      validate("x!"): "document.format"

@@ -1,0 +1,16 @@
+# United States Social Security number (Social Security Administration): nine digits. The SSA never assigns an area of 000,
+# 666 or 900-999, a group of 00 or a serial of 0000. Passing means the number could have been assigned, not that it was.
+Validator UsSsn:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      const area = Number(n.slice(0, 3))
+      if (area === 0 || area === 666 || area >= 900) return "document.structure"
+      if (n.slice(3, 5) === "00" || n.slice(5) === "0000") return "document.structure"
+      return ""
+   expect:
+      validate("078654256"): ""
+      validate("453297603"): ""
+      validate("995725221"): "document.structure"
+      validate("972720064"): "document.structure"
+      validate("x!"): "document.format"

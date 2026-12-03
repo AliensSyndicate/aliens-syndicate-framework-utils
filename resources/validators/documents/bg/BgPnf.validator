@@ -1,0 +1,17 @@
+# Bulgarian PNF, the personal number of a foreigner (Ministry of Interior): ten digits, the last one a modulus 10 check digit.
+Validator BgPnf:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      const weights = [21, 19, 17, 13, 11, 9, 7, 3, 1]
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += weights[i] * Number(n[i])
+      if (sum % 10 !== Number(n[9])) return "document.checksum"
+      return ""
+   expect:
+      validate("6734588360"): ""
+      validate("0679399063"): ""
+      validate("6734588380"): "document.checksum"
+      validate("0679399067"): "document.checksum"
+      validate("x!"): "document.format"

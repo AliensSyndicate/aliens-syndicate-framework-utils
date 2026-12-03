@@ -1,0 +1,12 @@
+# Philippine PhilSys number (Philippine Statistics Authority): the twelve digit PSN or the sixteen digit PCN printed on the card. The check rule is not public, so
+# only the structure is checked.
+Validator PhPhilsys:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^(\d{12}|\d{16})$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("123456789012"): ""
+      validate("1234567890123456"): ""
+      validate("12345"): "document.format"
+      validate("x!"): "document.format"

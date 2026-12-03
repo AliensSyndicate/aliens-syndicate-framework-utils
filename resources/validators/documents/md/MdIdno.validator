@@ -1,0 +1,18 @@
+# Moldovan IDNO, the state identification number of a person or company (Public Services Agency): thirteen digits, the last one a check digit
+# with weights 7, 3, 1.
+Validator MdIdno:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^\d{13}$/.test(n)) return "document.format"
+      const weights = [7, 3, 1, 7, 3, 1, 7, 3, 1, 7, 3, 1]
+      let sum = 0
+      for let i = 0; i < 12; i++
+         sum += weights[i] * Number(n[i])
+      if (sum % 10 !== Number(n[12])) return "document.checksum"
+      return ""
+   expect:
+      validate("7404800433799"): ""
+      validate("1191024094863"): ""
+      validate("7404800433399"): "document.checksum"
+      validate("1191024095863"): "document.checksum"
+      validate("x!"): "document.format"

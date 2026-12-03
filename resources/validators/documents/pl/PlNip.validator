@@ -1,0 +1,18 @@
+# Polish NIP, the tax identification number (Krajowa Administracja Skarbowa): ten digits whose weighted sum is a multiple of 11. The PL prefix
+# is accepted.
+Validator PlNip:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^PL/, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      const weights = [6, 5, 7, 2, 3, 4, 5, 6, 7, -1]
+      let sum = 0
+      for let i = 0; i < 10; i++
+         sum += weights[i] * Number(n[i])
+      if ((((sum % 11) + 11) % 11) !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("5078715025"): ""
+      validate("6327197654"): ""
+      validate("5278715025"): "document.checksum"
+      validate("6327147654"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,13 @@
+# Guinean NIFp, the personal tax identification number (Direction Nationale des Impôts): nine digits with a Luhn check digit.
+Validator GnNifp:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      if (!use.validate("Luhn", n).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("714425881"): ""
+      validate("716350095"): ""
+      validate("714495881"): "document.checksum"
+      validate("716350015"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,11 @@
+# Uzbek PINFL, the personal identification number of an individual (State Tax Committee): fourteen digits, the first one 1 to 6. There is no public check digit, so
+# only the structure is checked.
+Validator UzPinfl:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^[1-6]\d{13}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("31234567890123"): ""
+      validate("01234567890123"): "document.format"
+      validate("x!"): "document.format"

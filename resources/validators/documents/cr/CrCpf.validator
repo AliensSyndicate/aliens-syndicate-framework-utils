@@ -1,0 +1,15 @@
+# Costa Rican cédula física (Tribunal Supremo de Elecciones): ten digits, the first always 0 (province 1-9 is written as 0-P-TTTT-AAAA). There is
+# no public check digit, so only the structure is checked.
+Validator CrCpf:
+   function validate(value: string): string
+      const parts = String(value).replace(/\s/g, "").split("-")
+      let n = parts.join("")
+      if (parts.length === 3) n = parts[0].padStart(2, "0") + parts[1].padStart(4, "0") + parts[2].padStart(4, "0")
+      if (n.length === 9) n = "0" + n
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      if (n[0] !== "0") return "document.structure"
+      return ""
+   expect:
+      validate("603453987"): ""
+      validate("119882089"): ""
+      validate("x!"): "document.format"

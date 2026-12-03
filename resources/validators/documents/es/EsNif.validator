@@ -1,0 +1,15 @@
+# Spanish NIF of a natural person (Agencia Tributaria): the DNI, the NIE, or the K, L and M forms. Companies use the CIF.
+Validator EsNif:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase()
+      if (!/^(\d{8}|[XYZKLM]\d{7})[A-Z]$/.test(n)) return "document.format"
+      const lead = "XYZ".indexOf(n[0])
+      const number = lead >= 0 ? Number(lead + n.slice(1, 8)) : /^[KLM]/.test(n) ? Number(n.slice(1, 8)) : Number(n.slice(0, 8))
+      if ("TRWAGMYFPDXBNJZSQVHLCKE"[number % 23] !== n[8]) return "document.checksum"
+      return ""
+   expect:
+      validate("16917182S"): ""
+      validate("67007130B"): ""
+      validate("70196775P"): "document.checksum"
+      validate("78430233Q"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,51 @@
+# Typing format of a national telephone number, by country. A country with no format here (numbers whose grouping changes with the
+# area or the operator) is left as typed; the Phone validator decides validity.
+Mask Phone:
+   input:
+      country: string
+   by: country
+   variants:
+      BR:
+         "(99) 9999-9999"
+         "(99) 99999-9999"
+      US: "(999) 999-9999"
+      CA: "(999) 999-9999"
+      MX: "99 9999 9999"
+      PT: "999 999 999"
+      ES: "999 99 99 99"
+      FR: "99 99 99 99 99"
+      IN: "99999 99999"
+      CN: "999 9999 9999"
+      RU: "(999) 999-99-99"
+      TR: "(999) 999 99 99"
+      CL: "9 9999 9999"
+      CO: "999 999 9999"
+      PE: "999 999 999"
+      ZA: "99 999 9999"
+      SG: "9999 9999"
+      HK: "9999 9999"
+      PL: "999 999 999"
+      CH: "99 999 99 99"
+      NO: "999 99 999"
+      DK: "99 99 99 99"
+      AE: "99 999 9999"
+      SA: "99 999 9999"
+      AU: "999 999 999"
+      IL:
+         "9-999-9999"
+         "99-999-9999"
+      JP:
+         "9 9999 9999"
+         "99 9999 9999"
+      KR:
+         "9 9999 9999"
+         "99 9999 9999"
+   expect:
+      apply("11912345678", country: "BR"): "(11) 91234-5678"
+      apply("1155551234", country: "BR"): "(11) 5555-1234"
+      apply("4155552671", country: "US"): "(415) 555-2671"
+      apply("123", country: "ZZ"): "123"
+      apply("9876543210", country: "IN"): "98765 43210"
+      apply("4951234567", country: "RU"): "(495) 123-45-67"
+      apply("5321234567", country: "TR"): "(532) 123 45 67"
+      apply("901234567", country: "ZA"): "90 123 4567"

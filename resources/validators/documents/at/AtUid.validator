@@ -1,0 +1,19 @@
+# Austrian UID, the VAT number (BMF): the letter U and eight digits, the last one a check digit (Luhn based). The AT prefix is accepted.
+Validator AtUid:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-./]/g, "").toUpperCase().replace(/^AT/, "")
+      if (!/^U\d{8}$/.test(n)) return "document.format"
+      const body = n.slice(1, 8)
+      let sum = 0
+      for let i = 0; i < body.length; i++
+         const digit = Number(body[body.length - 1 - i])
+         if (i % 2 === 0) sum += digit
+         else sum += digit * 2 > 9 ? digit * 2 - 9 : digit * 2
+      if ((((6 - sum % 10) % 10) + 10) % 10 !== Number(n[8])) return "document.checksum"
+      return ""
+   expect:
+      validate("U66911309"): ""
+      validate("U83513048"): ""
+      validate("U56911309"): "document.checksum"
+      validate("U83513148"): "document.checksum"
+      validate("x!"): "document.format"

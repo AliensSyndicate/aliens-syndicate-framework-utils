@@ -1,0 +1,17 @@
+# Brazilian PIS, PASEP and NIT (Caixa Econômica Federal / INSS): 11 digits, one check digit.
+Validator BrPis:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.\-]/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      if (/^(\d)\1{10}$/.test(n)) return "document.structure"
+      const weights = [3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+      let sum = 0
+      for let i = 0; i < 10; i++
+         sum += Number(n[i]) * weights[i]
+      const rest = 11 - (sum % 11)
+      if ((rest >= 10 ? 0 : rest) !== Number(n[10])) return "document.checksum"
+      return ""
+   expect:
+      validate("123.45678.90-0"): ""
+      validate("123.45678.90-1"): "document.checksum"
+      validate("11111111111"): "document.structure"

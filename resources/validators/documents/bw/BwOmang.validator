@@ -1,0 +1,13 @@
+# Botswana Omang, the national identity number (Department of Civil and National Registration): nine digits, the fifth being 1 (men) or 2 (women). There is no
+# public check digit, so only the structure is checked.
+Validator BwOmang:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      if (n[4] !== "1" && n[4] !== "2") return "document.structure"
+      return ""
+   expect:
+      validate("123412345"): ""
+      validate("123432345"): "document.structure"
+      validate("12341234"): "document.format"
+      validate("x!"): "document.format"

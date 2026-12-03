@@ -1,0 +1,9 @@
+# Writes a postal code in the format of its country (the PostalCode mask). A country without a format is returned as typed.
+Pipe FormatPostalCode:
+   input:
+      country: string
+   function transform(value: string): string
+      return use.mask("PostalCode", String(value), { country }).value
+   expect:
+      transform("01310100", country: "BR"): "01310-100"
+      transform("12345", country: "ZZ"): "12345"

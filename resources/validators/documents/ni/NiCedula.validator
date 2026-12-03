@@ -1,0 +1,18 @@
+# Nicaraguan cédula de identidad (Consejo Supremo Electoral): three digits for the municipality, six for the birth date (DDMMYY), four for the serial and a
+# letter. There is no public check letter, so the structure and the date are checked.
+Validator NiCedula:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^\d{13}[A-Z]$/.test(n)) return "document.format"
+      const day = Number(n.slice(3, 5))
+      const month = Number(n.slice(5, 7))
+      const yy = Number(n.slice(7, 9))
+      const year = yy <= 30 ? 2000 + yy : 1900 + yy
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      return ""
+   expect:
+      validate("001-010190-0001A"): ""
+      validate("0010101900001A"): ""
+      validate("001-310290-0001A"): "document.structure"
+      validate("x!"): "document.format"

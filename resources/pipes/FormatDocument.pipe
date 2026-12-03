@@ -1,0 +1,11 @@
+# Writes an official document number in the format of its country and type (the Document mask). A pair without a format is returned as typed.
+Pipe FormatDocument:
+   input:
+      country: string
+      type: string
+   function transform(value: string): string
+      return use.mask("Document", String(value), { country, type }).value
+   expect:
+      transform("52998224725", country: "BR", type: "cpf"): "529.982.247-25"
+      transform("123456789", country: "US", type: "ssn"): "123-45-6789"
+      transform("x", country: "XX", type: "id"): "x"

@@ -1,0 +1,20 @@
+# Singapore NRIC and FIN (Immigration and Checkpoints Authority): S, T, F or G, seven digits and a check letter. The M series issued from 2022 is not
+# covered and answers document.structure. This follows the published algorithm; no independent reference library was used to cross it.
+Validator SgNric:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^[A-Z]\d{7}[A-Z]$/.test(n)) return "document.format"
+      if (!"STFG".includes(n[0])) return "document.structure"
+      const weights = [2, 7, 6, 5, 4, 3, 2]
+      let sum = n[0] === "T" || n[0] === "G" ? 4 : 0
+      for let i = 0; i < 7; i++
+         sum += weights[i] * Number(n[i + 1])
+      const table = n[0] === "S" || n[0] === "T" ? "JZIHGFEDCBA" : "XWUTRQPNMLK"
+      if (table[sum % 11] !== n[8]) return "document.checksum"
+      return ""
+   expect:
+      validate("G8110333Q"): ""
+      validate("G8954772K"): ""
+      validate("G8110833Q"): "document.checksum"
+      validate("G8904772K"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,7 @@
+# Turns a text into a slug for an address: lowercase, accents removed, anything that is not a letter or digit becomes a single hyphen.
+Pipe Slug:
+   function transform(value: string): string
+      return String(value).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+   expect:
+      transform("Olá, Mundo! Ação"): "ola-mundo-acao"
+      transform("  --Hello   World--  "): "hello-world"

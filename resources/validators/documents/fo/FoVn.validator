@@ -1,0 +1,10 @@
+# Faroese V-number, the business tax number (Skráseting): six digits. There is no check digit, so only the structure is checked. The FO prefix is accepted.
+Validator FoVn:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase().replace(/^FO/, "")
+      if (!/^\d{6}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("299874"): ""
+      validate("170805"): ""
+      validate("x!"): "document.format"

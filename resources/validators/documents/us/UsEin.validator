@@ -1,0 +1,16 @@
+# United States EIN, the employer identification number (IRS): two digits (the prefix, which must be one the IRS assigns) and seven digits. There
+# is no public check digit, so the structure and the prefix are checked.
+Validator UsEin:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      const match = /^(\d{2})-?(\d{7})$/.exec(n)
+      if (!match) return "document.format"
+      const prefixes = "01 02 03 04 05 06 10 11 12 13 14 15 16 20 21 22 23 24 25 26 27 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 71 72 73 74 75 76 77 80 81 82 83 84 85 86 87 88 90 91 92 93 94 95 98 99".split(" ")
+      if (!prefixes.includes(match[1])) return "document.structure"
+      return ""
+   expect:
+      validate("33-3384384"): ""
+      validate("98-1380125"): ""
+      validate("33C3384384"): "document.format"
+      validate("98C1380125"): "document.format"
+      validate("x!"): "document.format"

@@ -1,0 +1,14 @@
+# Saudi national ID and iqama (Ministry of Interior): ten digits, the first 1 for a citizen or 2 for a resident, with a Luhn check digit. This follows
+# the published structure; no independent reference library was used to cross it.
+Validator SaNationalId:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^[12]\d{9}$/.test(n)) return "document.format"
+      if (!use.validate("Luhn", n).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("2126073275"): ""
+      validate("2847206535"): ""
+      validate("2926073275"): "document.checksum"
+      validate("2847106535"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,12 @@
+# Sends a "shortcut" event from the element when a key is pressed on the page. `key` is the key name (Escape, Enter, k) and
+# `modifier` is none, ctrl, alt, shift or meta. It ignores the key while the user is typing in a field.
+Directive Keyboard:
+   input:
+      key: string
+      modifier: string = "none"
+   function mount(element: element): void
+      element.__alienKeyboard = event => event.key.toLowerCase() === String(key).toLowerCase() && (modifier === "none" ? !(event.ctrlKey || event.altKey || event.metaKey) : event[modifier + "Key"] === true) && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) && element.dispatchEvent(new CustomEvent("shortcut", { detail: { key: event.key } }))
+      document.addEventListener("keydown", element.__alienKeyboard)
+   function unmount(element: element): void
+      document.removeEventListener("keydown", element.__alienKeyboard)
+      delete element.__alienKeyboard

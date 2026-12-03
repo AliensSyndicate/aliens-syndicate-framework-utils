@@ -1,0 +1,7 @@
+# Brazilian CIN (Carteira de Identidade Nacional): its number is the holder's CPF, so the rule is the CPF's, kept in one place.
+Validator BrCin:
+   rules:
+      BrCpf: true
+   expect:
+      validate("111.444.777-35"): ""
+      validate("111.444.777-36"): "document.checksum"

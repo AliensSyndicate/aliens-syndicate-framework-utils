@@ -1,0 +1,30 @@
+# Latvian personas kods and PVN number (State Revenue Service): eleven digits. A number starting 4-9 is a legal entity (weighted sum modulo 11
+# equal to 3); one starting 32 is a new personal code (no date); any other is a personal code with a birth date. The LV prefix is accepted.
+Validator LvPvn:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^LV/, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      if (n[0] > "3")
+         const weights = [9, 1, 4, 8, 3, 10, 2, 5, 7, 6, 1]
+         let sum = 0
+         for let i = 0; i < 11; i++
+            sum += weights[i] * Number(n[i])
+         return sum % 11 === 3 ? "" : "document.checksum"
+      if (!n.startsWith("32"))
+         const day = Number(n.slice(0, 2))
+         const month = Number(n.slice(2, 4))
+         const year = 1800 + Number(n[6]) * 100 + Number(n.slice(4, 6))
+         const date = new Date(Date.UTC(year, month - 1, day))
+         if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      const personal = [10, 5, 8, 4, 2, 1, 6, 3, 7, 9]
+      let total = 1
+      for let i = 0; i < 10; i++
+         total += personal[i] * Number(n[i])
+      if (total % 11 % 10 !== Number(n[10])) return "document.checksum"
+      return ""
+   expect:
+      validate("45946329487"): ""
+      validate("86623996939"): ""
+      validate("45942329487"): "document.checksum"
+      validate("86623996935"): "document.checksum"
+      validate("x!"): "document.format"

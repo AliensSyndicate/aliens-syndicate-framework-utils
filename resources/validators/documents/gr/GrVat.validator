@@ -1,0 +1,18 @@
+# Greek AFM, the tax and VAT number (AADE): nine digits, the last one a check digit (powers of two modulo 11). The EL or GR prefix is accepted
+# and an eight-digit number is read with a leading zero.
+Validator GrVat:
+   function validate(value: string): string
+      let n = String(value).replace(/[\s\-./:]/g, "").toUpperCase().replace(/^(EL|GR)/, "")
+      if (n.length === 8) n = "0" + n
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum = sum * 2 + Number(n[i])
+      if (sum * 2 % 11 % 10 !== Number(n[8])) return "document.checksum"
+      return ""
+   expect:
+      validate("58223124"): ""
+      validate("93720110"): ""
+      validate("08223124"): "document.checksum"
+      validate("93720115"): "document.checksum"
+      validate("x!"): "document.format"

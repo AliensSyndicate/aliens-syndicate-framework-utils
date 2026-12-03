@@ -1,0 +1,26 @@
+# German tax identification number (Bundeszentralamt für Steuern): eleven digits, not starting with 0. Among the first ten
+# digits exactly one digit repeats (two or three times, never three in a row), and the last digit is an ISO 7064 MOD 11,10 check.
+Validator DeSteuerId:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.\/,]/g, "")
+      if (!/^[1-9]\d{10}$/.test(n)) return "document.format"
+      const counts = {}
+      for (const digit of n.slice(0, 10))
+         counts[digit] = (counts[digit] ?? 0) + 1
+      const repeated = Object.entries(counts).filter(entry => entry[1] > 1)
+      if (repeated.length !== 1 || repeated[0][1] > 3) return "document.structure"
+      if (repeated[0][1] === 3 && new RegExp(repeated[0][0] + "{3}").test(n.slice(0, 10))) return "document.structure"
+      let product = 10
+      for (const digit of n.slice(0, 10))
+         let sum = (Number(digit) + product) % 10
+         if (sum === 0) sum = 10
+         product = (sum * 2) % 11
+      const check = (11 - product) % 10
+      if (check !== Number(n[10])) return "document.checksum"
+      return ""
+   expect:
+      validate("76019445248"): ""
+      validate("83229145604"): ""
+      validate("59006732429"): "document.structure"
+      validate("49972968843"): "document.structure"
+      validate("x!"): "document.format"

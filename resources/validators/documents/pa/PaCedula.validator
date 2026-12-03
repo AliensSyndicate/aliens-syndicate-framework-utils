@@ -1,0 +1,12 @@
+# Panamanian cédula de identidad personal (Tribunal Electoral): a province code (1-13) or a prefix (PE, E, N, AV, PI), a volume of up to four digits and a
+# number of up to six, joined by hyphens. There is no public check digit, so only the structure is checked.
+Validator PaCedula:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "").toUpperCase()
+      if (!/^([1-9]|1[0-3]|PE|E|N|AV|PI)-\d{1,4}-\d{1,6}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("8-123-456"): ""
+      validate("PE-12-345"): ""
+      validate("14-123-456"): "document.format"
+      validate("x!"): "document.format"

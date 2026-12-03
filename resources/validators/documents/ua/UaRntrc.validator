@@ -1,0 +1,17 @@
+# Ukrainian RNTRC, the taxpayer registration number of a person (State Tax Service): ten digits, the last one a modulus 11 check digit.
+Validator UaRntrc:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      const weights = [-1, 5, 7, 9, 4, 6, 10, 5, 7]
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += weights[i] * Number(n[i])
+      if ((((sum % 11) + 11) % 11) % 10 !== Number(n[9])) return "document.checksum"
+      return ""
+   expect:
+      validate("7906619231"): ""
+      validate("2942045067"): ""
+      validate("7906659231"): "document.checksum"
+      validate("2932045067"): "document.checksum"
+      validate("x!"): "document.format"

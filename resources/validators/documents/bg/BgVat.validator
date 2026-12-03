@@ -1,0 +1,31 @@
+# Bulgarian VAT number (NRA): nine digits for a company (a check digit with two weightings) or ten for a person (an EGN, a PNF or a check of
+# its own). The BG prefix is accepted.
+Validator BgVat:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase().replace(/^BG/, "")
+      if (!/^\d+$/.test(n)) return "document.format"
+      if (n.length === 9)
+         let check = 0
+         for let i = 0; i < 8; i++
+            check += (i + 1) * Number(n[i])
+         check = check % 11
+         if (check === 10)
+            check = 0
+            for let i = 0; i < 8; i++
+               check += (i + 3) * Number(n[i])
+            check = check % 11
+         return check % 10 === Number(n[8]) ? "" : "document.checksum"
+      if (n.length === 10)
+         if (use.validate("BgEgn", n).valid || use.validate("BgPnf", n).valid) return ""
+         const weights = [4, 3, 2, 7, 6, 5, 4, 3, 2]
+         let sum = 0
+         for let i = 0; i < 9; i++
+            sum += weights[i] * Number(n[i])
+         return String((((11 - sum) % 11) + 11) % 11) === n[9] ? "" : "document.checksum"
+      return "document.format"
+   expect:
+      validate("824646396"): ""
+      validate("060222824"): ""
+      validate("824646346"): "document.checksum"
+      validate("060222224"): "document.checksum"
+      validate("x!"): "document.format"

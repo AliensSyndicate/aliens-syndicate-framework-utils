@@ -1,0 +1,11 @@
+# Rwandan national ID number (National Identification Agency): sixteen digits, the first being 1 (citizen), 2 (refugee) or 3 (foreign resident), then the birth
+# year. There is no public check digit, so only the structure is checked.
+Validator RwNationalId:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^[123]\d{15}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("1198080012345678"): ""
+      validate("4198080012345678"): "document.format"
+      validate("x!"): "document.format"

@@ -1,0 +1,27 @@
+# Belarusian UNP, the taxpayer number (Ministry of Taxes and Duties): nine characters, a modulus 11 check digit last. The first two may be
+# letters (Cyrillic look-alikes are read as their Latin twins) and the prefix УНП or UNP is accepted.
+Validator ByUnp:
+   function validate(value: string): string
+      const from = "АВЕКМНОРСТ"
+      const to = "ABEKMHOPCT"
+      let n = String(value).replace(/\s/g, "").toUpperCase().replace(/^(УНП|UNP)/, "")
+      n = n.split("").map(ch => from.includes(ch) ? to[from.indexOf(ch)] : ch).join("")
+      if (n.length !== 9 || !/^\d{7}$/.test(n.slice(2))) return "document.format"
+      const letters = "ABCEHKMOPT"
+      if (!/^\d\d$/.test(n.slice(0, 2)) && !(letters.includes(n[0]) && letters.includes(n[1]))) return "document.format"
+      if (!"1234567ABCEHKM".includes(n[0])) return "document.structure"
+      const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+      const base = /^\d{9}$/.test(n) ? n : n[0] + String(letters.indexOf(n[1])) + n.slice(2)
+      const weights = [29, 23, 19, 17, 13, 7, 5, 3]
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += weights[i] * alphabet.indexOf(base[i])
+      const check = sum % 11
+      if (check > 9 || String(check) !== n[8]) return "document.checksum"
+      return ""
+   expect:
+      validate("539698677"): ""
+      validate("319344181"): ""
+      validate("539698077"): "document.checksum"
+      validate("319347181"): "document.checksum"
+      validate("x!"): "document.format"

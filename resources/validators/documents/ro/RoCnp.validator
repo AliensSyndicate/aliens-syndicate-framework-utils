@@ -1,0 +1,28 @@
+# Romanian CNP, the personal numeric code (Ministry of Internal Affairs): thirteen digits, a sex and century digit, the birth date, a county code
+# and a check digit.
+Validator RoCnp:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^[1-9]\d{12}$/.test(n)) return "document.format"
+      const centuries = { 1: 1900, 2: 1900, 3: 1800, 4: 1800, 5: 2000, 6: 2000 }
+      const year = Number(n.slice(1, 3)) + (centuries[n[0]] ?? 1900)
+      const month = Number(n.slice(3, 5))
+      const day = Number(n.slice(5, 7))
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      const county = Number(n.slice(7, 9))
+      const counties = (county >= 1 && county <= 48) || county === 51 || county === 52 || county === 70 || (county >= 80 && county <= 83)
+      if (!counties) return "document.structure"
+      const weights = [2, 7, 9, 1, 4, 6, 3, 5, 8, 2, 7, 9]
+      let sum = 0
+      for let i = 0; i < 12; i++
+         sum += weights[i] * Number(n[i])
+      const check = sum % 11
+      if ((check === 10 ? 1 : check) !== Number(n[12])) return "document.checksum"
+      return ""
+   expect:
+      validate("4741125274060"): ""
+      validate("6940516510642"): ""
+      validate("4741525274060"): "document.structure"
+      validate("6940512510642"): "document.checksum"
+      validate("x!"): "document.format"

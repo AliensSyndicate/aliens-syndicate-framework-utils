@@ -1,0 +1,14 @@
+# Dutch identity card number (RvIG): nine characters, two letters, six letters or digits and a digit; the letter O is not used. There is no public check,
+# so only the structure is checked.
+Validator NlIdentiteitskaartnummer:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "").toUpperCase()
+      if (!/^[A-Z]{2}[0-9A-Z]{6}[0-9]$/.test(n)) return "document.format"
+      if (n.includes("O")) return "document.structure"
+      return ""
+   expect:
+      validate("XCTVBVTV2"): ""
+      validate("ZV1ETM3T2"): ""
+      validate("ABO123456"): "document.structure"
+      validate("A1234567X"): "document.format"
+      validate("x!"): "document.format"

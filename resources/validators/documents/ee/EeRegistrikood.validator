@@ -1,0 +1,24 @@
+# Estonian registrikood, the company registry code (e-Business Register): eight digits starting with 1, 7, 8 or 9 and a check digit computed
+# like the isikukood one.
+Validator EeRegistrikood:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^\d{8}$/.test(n)) return "document.format"
+      if (!"1789".includes(n[0])) return "document.structure"
+      let check = 0
+      for let i = 0; i < 7; i++
+         check += (i % 9 + 1) * Number(n[i])
+      check = check % 11
+      if (check === 10)
+         check = 0
+         for let i = 0; i < 7; i++
+            check += ((i + 2) % 9 + 1) * Number(n[i])
+         check = check % 11
+      if (check % 10 !== Number(n[7])) return "document.checksum"
+      return ""
+   expect:
+      validate("82738592"): ""
+      validate("14145417"): ""
+      validate("82738292"): "document.checksum"
+      validate("14115417"): "document.checksum"
+      validate("x!"): "document.format"

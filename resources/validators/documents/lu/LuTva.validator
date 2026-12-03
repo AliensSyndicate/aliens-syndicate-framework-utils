@@ -1,0 +1,14 @@
+# Luxembourg TVA number, the VAT number (Administration de l'enregistrement): eight digits, the last two the first six modulo 89. The LU
+# prefix is accepted.
+Validator LuTva:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s:.\-]/g, "").toUpperCase().replace(/^LU/, "")
+      if (!/^\d{8}$/.test(n)) return "document.format"
+      if (String(Number(n.slice(0, 6)) % 89).padStart(2, "0") !== n.slice(6)) return "document.checksum"
+      return ""
+   expect:
+      validate("75074429"): ""
+      validate("11748000"): ""
+      validate("72074429"): "document.checksum"
+      validate("11848000"): "document.checksum"
+      validate("x!"): "document.format"

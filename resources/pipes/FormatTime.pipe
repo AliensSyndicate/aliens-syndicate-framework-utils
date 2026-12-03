@@ -1,0 +1,12 @@
+# Writes a time of day (HH:MM or HH:MM:SS) the way a locale writes it, on a 12 or 24-hour clock according to the locale.
+Pipe FormatTime:
+   input:
+      locale: string = "en-US"
+   function transform(value: string): string
+      const match = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(String(value).trim())
+      if (!match || Number(match[1]) > 23 || Number(match[2]) > 59 || Number(match[3] ?? 0) > 59) return String(value)
+      const date = new Date(Date.UTC(2000, 0, 1, Number(match[1]), Number(match[2]), Number(match[3] ?? 0)))
+      return new Intl.DateTimeFormat(locale, { timeStyle: match[3] ? "medium" : "short", timeZone: "UTC" }).format(date)
+   expect:
+      transform("23:05", locale: "pt-BR"): "23:05"
+      transform("24:00"): "24:00"

@@ -1,0 +1,6 @@
+# Makes the first letter of every word a capital and the rest lowercase. Words are separated by spaces.
+Pipe TitleCase:
+   function transform(value: string): string
+      return String(value).split(" ").map(word => word.charAt(0).toLocaleUpperCase() + word.slice(1).toLocaleLowerCase()).join(" ")
+   expect:
+      transform("alien SYNDICATE framework"): "Alien Syndicate Framework"

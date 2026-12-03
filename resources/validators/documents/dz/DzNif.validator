@@ -1,0 +1,11 @@
+# Algerian NIF, the tax identification number (Direction Générale des Impôts): 15 or 20 digits. There is no public check digit, so only the
+# structure is checked.
+Validator DzNif:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^(\d{15}|\d{20})$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("587936999471682"): ""
+      validate("565697119265650"): ""
+      validate("x!"): "document.format"

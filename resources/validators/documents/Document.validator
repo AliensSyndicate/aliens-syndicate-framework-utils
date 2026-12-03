@@ -1,0 +1,32 @@
+# Validates an official identity or tax document by country and type, using the validator that belongs to that pair
+# (BrCpf for BR and cpf, DeSteuerId for DE and steuer-id). The country is an ISO 3166-1 alpha-2 code and the type is the
+# kebab-case name of the document. A pair nobody implemented is "unsupported.document", never valid and never a fallback to
+# another country's rule. Documents whose format depends on the issuing state or province (the US and Canadian driver's
+# licences) also need the region.
+Validator Document:
+   input:
+      country: string
+      type: string
+      region: string = ""
+   function validate(value: string): string
+      const code = String(country).trim()
+      const kind = String(type).trim()
+      if (!/^[A-Za-z]{2}$/.test(code)) return "unsupported.country"
+      if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(kind)) return "unsupported.type"
+      const name = code.charAt(0).toUpperCase() + code.slice(1).toLowerCase() + kind.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join("")
+      if (!use.exists("validator", name)) return "unsupported.document"
+      const answer = use.validate(name, value, name.endsWith("DriverLicense") ? { region: String(region) } : {})
+      return answer.code ?? ""
+   expect:
+      validate("111.444.777-35", country: "BR", type: "cpf"): ""
+      validate("111.444.777-36", country: "br", type: "cpf"): "document.checksum"
+      validate("111.444.777-35", country: "BR", type: "cin"): ""
+      validate("111.444.777-35", country: "XX", type: "cpf"): "unsupported.document"
+      validate("111.444.777-35", country: "BR", type: "passport"): "unsupported.document"
+      validate("111.444.777-35", country: "Brazil", type: "cpf"): "unsupported.country"
+      validate("111.444.777-35", country: "BR", type: "Cpf"): "unsupported.type"
+      validate("A123456789", country: "TW", type: "national-id"): ""
+      validate("S1234567D", country: "sg", type: "nric"): ""
+      validate("732829320", country: "FR", type: "siren"): ""
+      validate("732829321", country: "FR", type: "siren"): "document.checksum"
+      validate("1234567", country: "ZZ", type: "id"): "unsupported.document"

@@ -1,0 +1,18 @@
+# Belgian national number, Rijksregisternummer / numéro national (Rijksregister): eleven digits whose last two are
+# 97 minus the first nine modulo 97 (people born from 2000 are checked with a leading 2), and a month between 00 and 12
+# (the register uses 00 when the month is unknown).
+Validator BeRrn:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.\-]/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      if (Number(n.slice(2, 4)) > 12) return "document.structure"
+      const body = Number(n.slice(0, 9))
+      const key = Number(n.slice(9))
+      if (97 - (body % 97) !== key && 97 - (Number("2" + n.slice(0, 9)) % 97) !== key) return "document.checksum"
+      return ""
+   expect:
+      validate("04114819312"): ""
+      validate("46015508811"): ""
+      validate("02691945237"): "document.structure"
+      validate("79738752525"): "document.structure"
+      validate("x!"): "document.format"

@@ -1,0 +1,20 @@
+# Chilean RUT / RUN (Servicio de Registro Civil e Identificación): 7 or 8 digits plus a check digit 0-9 or K (modulus 11).
+Validator ClRut:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.\-]/g, "").toUpperCase()
+      if (!/^\d{7,8}[0-9K]$/.test(n)) return "document.format"
+      let sum = 0
+      let weight = 2
+      for let i = n.length - 2; i >= 0; i--
+         sum += Number(n[i]) * weight
+         weight = weight === 7 ? 2 : weight + 1
+      const rest = 11 - (sum % 11)
+      const digit = rest === 11 ? "0" : rest === 10 ? "K" : String(rest)
+      if (digit !== n[n.length - 1]) return "document.checksum"
+      return ""
+   expect:
+      validate("764280695"): ""
+      validate("373360961"): ""
+      validate("71160614H"): "document.format"
+      validate("57039193U"): "document.format"
+      validate("x!"): "document.format"

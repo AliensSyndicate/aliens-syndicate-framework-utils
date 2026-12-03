@@ -1,0 +1,12 @@
+# Zimbabwean national ID (Registrar-General): two digits for the registration district, six or seven digits, a letter and two digits for the district of
+# origin, as in 63-123456-A-42. There is no public check, so only the structure is checked.
+Validator ZwNationalId:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s]/g, "").toUpperCase()
+      if (!/^\d{2}-?\d{6,7}-?[A-Z]-?\d{2}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("63-123456-A-42"): ""
+      validate("63123456A42"): ""
+      validate("63-12345-A-42"): "document.format"
+      validate("x!"): "document.format"

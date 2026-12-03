@@ -1,0 +1,18 @@
+# Maltese VAT number (Commissioner for Revenue): eight digits, not starting with 0, whose weighted sum is a multiple of 37. The MT prefix is
+# accepted.
+Validator MtVat:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^MT/, "")
+      if (!/^[1-9]\d{7}$/.test(n)) return "document.format"
+      const weights = [3, 4, 6, 7, 8, 9, 10, 1]
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += weights[i] * Number(n[i])
+      if (sum % 37 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("25646977"): ""
+      validate("87103777"): ""
+      validate("25646967"): "document.checksum"
+      validate("87143777"): "document.checksum"
+      validate("x!"): "document.format"

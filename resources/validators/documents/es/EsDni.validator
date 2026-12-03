@@ -1,0 +1,13 @@
+# Spanish DNI (Dirección General de la Policía): eight digits and a control letter (the number modulo 23).
+Validator EsDni:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase()
+      if (!/^\d{8}[A-Z]$/.test(n)) return "document.format"
+      if ("TRWAGMYFPDXBNJZSQVHLCKE"[Number(n.slice(0, 8)) % 23] !== n[8]) return "document.checksum"
+      return ""
+   expect:
+      validate("64307981G"): ""
+      validate("88544713A"): ""
+      validate("91133126W"): "document.checksum"
+      validate("52891213F"): "document.checksum"
+      validate("x!"): "document.format"

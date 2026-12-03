@@ -1,0 +1,25 @@
+# Mexican RFC (SAT): twelve characters for companies, thirteen for individuals (three or four letters, a real date, a
+# homoclave of two characters and a check character).
+Validator MxRfc:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(n)) return "document.format"
+      const date = n.slice(n.length - 9, n.length - 3)
+      const year = Number(date.slice(0, 2))
+      const month = Number(date.slice(2, 4))
+      const day = Number(date.slice(4, 6))
+      const real = [1900, 2000].some(base => new Date(Date.UTC(base + year, month - 1, day)).getUTCMonth() === month - 1 && new Date(Date.UTC(base + year, month - 1, day)).getUTCDate() === day)
+      if (!real) return "document.structure"
+      const alphabet = "0123456789ABCDEFGHIJKLMN&OPQRSTUVWXYZ Ñ"
+      const padded = n.slice(0, -1).padStart(12, " ")
+      let sum = 0
+      for let i = 0; i < 12; i++
+         sum += alphabet.indexOf(padded[i]) * (13 - i)
+      const digit = (11 - (sum % 11)) % 11
+      if ((digit === 10 ? "A" : String(digit)) !== n[n.length - 1]) return "document.checksum"
+      return ""
+   expect:
+      validate("GODE561231GR8"): ""
+      validate("gode561231gr8"): ""
+      validate("GODE561231GR9"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,20 @@
+# Indonesian NIK, the population identification number (Dukcapil): sixteen digits, a six digit area code (province, regency, district), the birth date
+# (DDMMYY, with 40 added to the day for women) and a four digit serial. The area codes are not looked up, so the structure and the date are checked.
+Validator IdNik:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "")
+      if (!/^[1-9]\d{15}$/.test(n)) return "document.format"
+      const day = Number(n.slice(6, 8)) % 40
+      const month = Number(n.slice(8, 10))
+      let year = 1900 + Number(n.slice(10, 12))
+      let date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day)
+         year += 100
+         date = new Date(Date.UTC(year, month - 1, day))
+         if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      return ""
+   expect:
+      validate("3171011501900001"): ""
+      validate("3171013213900001"): "document.structure"
+      validate("0171011501900001"): "document.format"
+      validate("x!"): "document.format"

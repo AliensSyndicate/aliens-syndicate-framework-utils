@@ -1,0 +1,15 @@
+# Portuguese NISS (Instituto da Segurança Social): eleven digits starting with 1 or 2, the last one a check digit.
+Validator PtNiss:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "")
+      if (!/^[12]\d{10}$/.test(n)) return "document.format"
+      const weights = [29, 23, 19, 17, 13, 11, 7, 5, 3, 2]
+      let sum = 0
+      for let i = 0; i < 10; i++
+         sum += Number(n[i]) * weights[i]
+      if (9 - (sum % 10) !== Number(n[10])) return "document.checksum"
+      return ""
+   expect:
+      validate("12345678902"): ""
+      validate("12345678903"): "document.checksum"
+      validate("3234567890"): "document.format"

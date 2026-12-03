@@ -1,0 +1,12 @@
+# Ghana Card personal identification number (National Identification Authority): GHA, nine digits and a check digit, with or without the hyphens. The check
+# digit rule is not public, so only the structure is checked.
+Validator GhCard:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "").toUpperCase()
+      if (!/^GHA-?\d{9}-?\d$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("GHA-123456789-0"): ""
+      validate("GHA1234567890"): ""
+      validate("GHA-12345678-0"): "document.format"
+      validate("x!"): "document.format"

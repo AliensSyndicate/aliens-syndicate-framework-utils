@@ -1,0 +1,16 @@
+# Slovak IČ DPH, the VAT number (Finančná správa): ten digits, a rodné číslo or a company number whose value is a multiple of 11 and whose third digit
+# is 2, 3, 4, 7, 8 or 9. The SK prefix is accepted.
+Validator SkDph:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^SK/, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      if (use.validate("CzRc", n).valid) return ""
+      if (n[0] === "0" || !"234789".includes(n[2])) return "document.format"
+      if (Number(n) % 11 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("2279081904"): ""
+      validate("3771161922"): ""
+      validate("2279061904"): "document.checksum"
+      validate("3771161822"): "document.checksum"
+      validate("x!"): "document.format"

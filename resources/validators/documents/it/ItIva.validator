@@ -1,0 +1,16 @@
+# Italian partita IVA, the VAT number (Agenzia delle Entrate): eleven digits, a province code of 001 to 100 (or 120, 121, 888, 999) and a Luhn
+# check digit. The IT prefix is accepted.
+Validator ItIva:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-:]/g, "").toUpperCase().replace(/^IT/, "")
+      if (!/^\d{11}$/.test(n) || Number(n.slice(0, 7)) === 0) return "document.format"
+      const office = n.slice(7, 10)
+      if (!((office >= "001" && office <= "100") || ["120", "121", "888", "999"].includes(office))) return "document.structure"
+      if (!use.validate("Luhn", n).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("79023970183"): ""
+      validate("19326010071"): ""
+      validate("73023970183"): "document.checksum"
+      validate("18326010071"): "document.checksum"
+      validate("x!"): "document.format"

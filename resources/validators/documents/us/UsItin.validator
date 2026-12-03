@@ -1,0 +1,15 @@
+# United States ITIN (Internal Revenue Service): nine digits starting with 9, with a group in 70-88, 90-92 or 94-99.
+Validator UsItin:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      const group = Number(n.slice(3, 5))
+      if (n[0] !== "9") return "document.structure"
+      if (group < 70 || group === 89 || group === 93) return "document.structure"
+      return ""
+   expect:
+      validate("951999759"): ""
+      validate("915865317"): ""
+      validate("946090446"): "document.structure"
+      validate("969683495"): "document.structure"
+      validate("x!"): "document.format"

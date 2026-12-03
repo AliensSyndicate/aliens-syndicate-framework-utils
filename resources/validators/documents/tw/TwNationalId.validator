@@ -1,0 +1,20 @@
+# Taiwanese national identification number (Ministry of the Interior): a letter for the household registration office, a digit 1 or 2 for the sex,
+# and eight digits, the last one a check digit. This follows the published algorithm; no independent reference library was used to cross it.
+Validator TwNationalId:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^[A-Z][12]\d{8}$/.test(n)) return "document.format"
+      const codes = { A: 10, B: 11, C: 12, D: 13, E: 14, F: 15, G: 16, H: 17, I: 34, J: 18, K: 19, L: 20, M: 21, N: 22, O: 35, P: 23, Q: 24, R: 25, S: 26, T: 27, U: 28, V: 29, W: 32, X: 30, Y: 31, Z: 33 }
+      const code = codes[n[0]]
+      let sum = Math.floor(code / 10) + (code % 10) * 9
+      for let i = 1; i <= 8; i++
+         sum += Number(n[i]) * (9 - i)
+      sum += Number(n[9])
+      if (sum % 10 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("V108752797"): ""
+      validate("B194746864"): ""
+      validate("V158752797"): "document.checksum"
+      validate("B194746834"): "document.checksum"
+      validate("x!"): "document.format"

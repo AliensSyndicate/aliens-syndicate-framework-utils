@@ -1,0 +1,17 @@
+# Paraguayan RUC, the taxpayer registry number (SET): up to nine digits, the last one a modulus 11 check digit.
+Validator PyRuc:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{3,9}$/.test(n)) return "document.format"
+      let sum = 0
+      const body = n.slice(0, -1)
+      for let i = 0; i < body.length; i++
+         sum += (i + 2) * Number(body[body.length - 1 - i])
+      if ((((-sum) % 11) + 11) % 11 % 10 !== Number(n[n.length - 1])) return "document.checksum"
+      return ""
+   expect:
+      validate("93017"): ""
+      validate("83178"): ""
+      validate("94017"): "document.checksum"
+      validate("88178"): "document.checksum"
+      validate("x!"): "document.format"

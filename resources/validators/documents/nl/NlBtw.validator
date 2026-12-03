@@ -1,0 +1,21 @@
+# Dutch BTW-nummer, the VAT number (Belastingdienst): nine digits, the letter B and two digits. The nine digits are a valid BSN, or the whole
+# number with NL in front passes the ISO 7064 modulo 97 check. The NL prefix is accepted.
+Validator NlBtw:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase().replace(/^NL/, "")
+      if (!/^\d{9}B\d{2}$/.test(n) || Number(n.slice(0, 9)) <= 0 || Number(n.slice(10)) <= 0) return "document.format"
+      if (use.validate("NlBsn", n.slice(0, 9)).valid) return ""
+      let rest = 0
+      for ch of "NL" + n
+         const code = ch.charCodeAt(0)
+         const text = code >= 65 ? String(code - 55) : ch
+         for digit of text
+            rest = (rest * 10 + Number(digit)) % 97
+      if (rest !== 1) return "document.checksum"
+      return ""
+   expect:
+      validate("183442647B46"): ""
+      validate("661651250B57"): ""
+      validate("183442647Q46"): "document.format"
+      validate("661651650B57"): "document.checksum"
+      validate("x!"): "document.format"

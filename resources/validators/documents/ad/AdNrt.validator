@@ -1,0 +1,17 @@
+# Andorran NRT, the tax register number (Departament de Tributs i de Fronteres): a letter, six digits and a letter. The first letter says who
+# holds it and limits the number range. There is no public check digit, so only the structure is checked.
+Validator AdNrt:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase()
+      if (!/^[A-Z]\d{6}[A-Z]$/.test(n)) return "document.format"
+      if (!"ACDEFGLOPU".includes(n[0])) return "document.structure"
+      const middle = n.slice(1, 7)
+      if (n[0] === "F" && middle > "699999") return "document.structure"
+      if ((n[0] === "A" || n[0] === "L") && !(middle > "699999" && middle < "800000")) return "document.structure"
+      return ""
+   expect:
+      validate("P221488A"): ""
+      validate("O157165R"): ""
+      validate("L221488A"): "document.structure"
+      validate("A157165R"): "document.structure"
+      validate("x!"): "document.format"

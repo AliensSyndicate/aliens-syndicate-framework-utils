@@ -1,0 +1,14 @@
+# Spanish NIE (foreigner identification): X, Y or Z, seven digits and the same control letter as the DNI (X=0, Y=1, Z=2).
+Validator EsNie:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase()
+      if (!/^[XYZ]\d{7}[A-Z]$/.test(n)) return "document.format"
+      const number = Number("XYZ".indexOf(n[0]) + n.slice(1, 8))
+      if ("TRWAGMYFPDXBNJZSQVHLCKE"[number % 23] !== n[8]) return "document.checksum"
+      return ""
+   expect:
+      validate("X3832930A"): ""
+      validate("Z4481131T"): ""
+      validate("71379961F"): "document.format"
+      validate("C0014690W"): "document.format"
+      validate("x!"): "document.format"

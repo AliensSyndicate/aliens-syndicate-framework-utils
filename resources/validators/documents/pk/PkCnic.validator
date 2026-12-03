@@ -1,0 +1,14 @@
+# Pakistani CNIC (NADRA): thirteen digits, the first being the province or region code (1-7) and the last giving the sex (odd male, even
+# female, so 0 is not issued). There is no public check digit, so only the structure is checked.
+Validator PkCnic:
+   function validate(value: string): string
+      const n = String(value).replace(/-/g, "")
+      if (!/^\d{13}$/.test(n)) return "document.format"
+      if (n[0] < "1" || n[0] > "7" || n[12] === "0") return "document.structure"
+      return ""
+   expect:
+      validate("4191247254692"): ""
+      validate("4272402884005"): ""
+      validate("9272402884005"): "document.structure"
+      validate("6379185341910"): "document.structure"
+      validate("x!"): "document.format"

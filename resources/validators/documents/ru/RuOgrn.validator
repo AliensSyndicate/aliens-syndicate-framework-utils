@@ -1,0 +1,18 @@
+# Russian OGRN, the state registration number of a company (thirteen digits) or of an individual entrepreneur, OGRNIP (fifteen digits starting
+# with 3 or 4); the last digit is a remainder check of the others.
+Validator RuOgrn:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^(\d{13}|\d{15})$/.test(n)) return "document.format"
+      if (n.length === 13 && n[0] === "0") return "document.structure"
+      if (n.length === 15 && n[0] !== "3" && n[0] !== "4") return "document.structure"
+      const head = Number(n.slice(0, -1))
+      const check = n.length === 13 ? head % 11 % 10 : head % 13
+      if (String(check) !== n[n.length - 1]) return "document.checksum"
+      return ""
+   expect:
+      validate("5863400770360"): ""
+      validate("2235341451640"): ""
+      validate("5883400770360"): "document.checksum"
+      validate("2235341491640"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,29 @@
+# Czech DIČ, the tax number (Finanční správa): eight digits for a company, nine starting with 6 for a special case, or a rodné číslo for a
+# person. The CZ prefix is accepted.
+Validator CzDic:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s/]/g, "").toUpperCase().replace(/^CZ/, "")
+      if (!/^\d+$/.test(n)) return "document.format"
+      if (n.length === 8)
+         if (n[0] === "9") return "document.structure"
+         let sum = 0
+         for let i = 0; i < 7; i++
+            sum += (8 - i) * Number(n[i])
+         const check = (((11 - sum) % 11) + 11) % 11
+         if ((check || 1) % 10 !== Number(n[7])) return "document.checksum"
+         return ""
+      if (n.length === 9 && n[0] === "6")
+         let sum = 0
+         for let i = 0; i < 7; i++
+            sum += (8 - i) * Number(n[i + 1])
+         const check = sum % 11
+         if (((8 - (10 - check)) % 10 + 10) % 10 !== Number(n[8])) return "document.checksum"
+         return ""
+      if (n.length === 9 || n.length === 10) return use.validate("CzRc", n).code ?? ""
+      return "document.format"
+   expect:
+      validate("78336325"): ""
+      validate("83577483"): ""
+      validate("98336325"): "document.structure"
+      validate("83587483"): "document.checksum"
+      validate("x!"): "document.format"

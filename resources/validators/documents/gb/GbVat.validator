@@ -1,0 +1,33 @@
+# United Kingdom VAT number (HMRC): nine digits (or twelve with a branch suffix) with a modulo 97 check, and the short government and health
+# authority forms (GD and HA). The GB and XI prefixes are accepted.
+Validator GbVat:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase().replace(/^(GB|XI)/, "")
+      if (n.length === 5)
+         if (!/^\d{3}$/.test(n.slice(2))) return "document.format"
+         if (n.startsWith("GD") && Number(n.slice(2)) < 500) return ""
+         if (n.startsWith("HA") && Number(n.slice(2)) >= 500) return ""
+         return "document.structure"
+      if (n.length === 11 && (n.startsWith("GD8888") || n.startsWith("HA8888")))
+         if (!/^\d{5}$/.test(n.slice(6))) return "document.format"
+         const serial = Number(n.slice(6, 9))
+         if (n.startsWith("GD") && serial >= 500) return "document.structure"
+         if (n.startsWith("HA") && serial < 500) return "document.structure"
+         if (serial % 97 !== Number(n.slice(9, 11))) return "document.checksum"
+         return ""
+      if (n.length === 9 || n.length === 12)
+         if (!/^\d+$/.test(n)) return "document.format"
+         const weights = [8, 7, 6, 5, 4, 3, 2, 10, 1]
+         let sum = 0
+         for let i = 0; i < 9; i++
+            sum += weights[i] * Number(n[i])
+         const rest = sum % 97
+         if (Number(n.slice(0, 3)) >= 100) return rest === 0 || rest === 42 || rest === 55 ? "" : "document.checksum"
+         return rest === 0 ? "" : "document.checksum"
+      return "document.format"
+   expect:
+      validate("018361783"): ""
+      validate("241237634"): ""
+      validate("038361783"): "document.checksum"
+      validate("041237634"): "document.checksum"
+      validate("x!"): "document.format"

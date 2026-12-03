@@ -1,0 +1,19 @@
+# Luxembourg national identification number, the matricule (CNS): thirteen digits, the birth date (YYYYMMDD), three more, a Luhn check digit over the first
+# eleven and a Verhoeff check digit over the first twelve. This follows the published algorithm; no independent reference library was used to cross it.
+Validator LuNationalId:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{13}$/.test(n)) return "document.format"
+      const year = Number(n.slice(0, 4))
+      const month = Number(n.slice(4, 6))
+      const day = Number(n.slice(6, 8))
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      if (!use.validate("Luhn", n.slice(0, 12)).valid || !use.validate("Verhoeff", n).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("1919072787146"): ""
+      validate("2002082279307"): ""
+      validate("3919072787146"): "document.checksum"
+      validate("2052082279307"): "document.checksum"
+      validate("x!"): "document.format"

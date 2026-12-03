@@ -1,0 +1,30 @@
+# Kazakhstani IIN, the individual identification number (Ministry of Justice): twelve digits, the birth date (YYMMDD), a digit for sex and century (1-6),
+# four digits and a modulus 11 check digit (a second weighting is tried when the first gives 10). This follows the published algorithm; no independent
+# reference library was used to cross it.
+Validator KzIin:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{6}[1-6]\d{5}$/.test(n)) return "document.format"
+      const month = Number(n.slice(2, 4))
+      const day = Number(n.slice(4, 6))
+      const year = (n[6] <= "2" ? 1800 : n[6] <= "4" ? 1900 : 2000) + Number(n.slice(0, 2))
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      let sum = 0
+      for let i = 0; i < 11; i++
+         sum += (i + 1) * Number(n[i])
+      let check = sum % 11
+      if (check === 10)
+         const second = [3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2]
+         sum = 0
+         for let i = 0; i < 11; i++
+            sum += second[i] * Number(n[i])
+         check = sum % 11
+      if (check === 10 || check !== Number(n[11])) return "document.checksum"
+      return ""
+   expect:
+      validate("880802671248"): ""
+      validate("210301138699"): ""
+      validate("880402671248"): "document.checksum"
+      validate("510301138699"): "document.checksum"
+      validate("x!"): "document.format"

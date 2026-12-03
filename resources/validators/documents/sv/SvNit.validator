@@ -1,0 +1,21 @@
+# Salvadoran NIT, the tax identification number (Ministerio de Hacienda): fourteen digits that start with 0, 1 or 9 and end in a check digit
+# (two weightings, chosen by the digits at positions 11-13).
+Validator SvNit:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^SV/, "")
+      if (!/^\d{14}$/.test(n)) return "document.format"
+      if (!"019".includes(n[0])) return "document.structure"
+      const old = n.slice(10, 13) <= "100"
+      const weights = old ? [14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2] : [2, 7, 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
+      let sum = 0
+      for let i = 0; i < 13; i++
+         sum += Number(n[i]) * weights[i]
+      const check = old ? sum % 11 % 10 : (((-sum) % 11) + 11) % 11 % 10
+      if (String(check) !== n[13]) return "document.checksum"
+      return ""
+   expect:
+      validate("01303252532524"): ""
+      validate("95613229664755"): ""
+      validate("01353252532524"): "document.checksum"
+      validate("95613229664757"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,12 @@
+# Moroccan national identity card number, the CIN (Direction Générale de la Sûreté Nationale): one or two letters and five or six digits. There is no
+# public check digit, so only the structure is checked.
+Validator MaCin:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^[A-Z]{1,2}\d{5,6}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("AB123456"): ""
+      validate("K12345"): ""
+      validate("1234567"): "document.format"
+      validate("x!"): "document.format"

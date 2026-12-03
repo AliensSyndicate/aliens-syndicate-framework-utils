@@ -1,0 +1,11 @@
+# Argentine CUIL (ANSES): same eleven-digit structure and check digit as the CUIT, for individuals (prefix 20, 23, 24, 25, 26 or 27).
+Validator ArCuil:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      if (!["20", "23", "24", "25", "26", "27"].includes(n.slice(0, 2))) return "document.structure"
+      return use.validate("ArCuit", n).code ?? ""
+   expect:
+      validate("20-12345678-6"): ""
+      validate("20-12345678-5"): "document.checksum"
+      validate("30-12345678-1"): "document.structure"

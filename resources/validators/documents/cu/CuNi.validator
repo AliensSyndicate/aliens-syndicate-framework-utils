@@ -1,0 +1,18 @@
+# Cuban carné de identidad (Ministerio del Interior): eleven digits that start with the birth date; the seventh digit gives the century. There is
+# no public check digit, so the structure and the date are checked.
+Validator CuNi:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      const month = Number(n.slice(2, 4))
+      const day = Number(n.slice(4, 6))
+      const year = Number(n.slice(0, 2)) + (n[6] === "9" ? 1800 : n[6] <= "5" ? 1900 : 2000)
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      return ""
+   expect:
+      validate("85022445223"): ""
+      validate("58080440222"): ""
+      validate("85022945223"): "document.structure"
+      validate("58580440222"): "document.structure"
+      validate("x!"): "document.format"

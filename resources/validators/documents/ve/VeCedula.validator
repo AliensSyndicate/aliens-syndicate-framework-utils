@@ -1,0 +1,12 @@
+# Venezuelan cédula de identidad (SAIME): V for a Venezuelan or E for a foreigner and six to nine digits. There is no public check digit, so only the
+# structure is checked.
+Validator VeCedula:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase()
+      if (!/^[VE]\d{6,9}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("V-12345678"): ""
+      validate("E12345678"): ""
+      validate("X12345678"): "document.format"
+      validate("x!"): "document.format"

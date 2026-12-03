@@ -1,0 +1,21 @@
+# Swedish personnummer (Skatteverket): ten or twelve digits with a Luhn check over the last ten and a real birth date
+# (coordination numbers add 60 to the day).
+Validator SePersonnummer:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-+]/g, "")
+      if (!/^(\d{2})?\d{10}$/.test(n)) return "document.format"
+      const ten = n.slice(-10)
+      const year = Number(ten.slice(0, 2))
+      const month = Number(ten.slice(2, 4))
+      const raw = Number(ten.slice(4, 6))
+      const day = raw > 60 ? raw - 60 : raw
+      const real = [1800, 1900, 2000].some(base => new Date(Date.UTC(base + year, month - 1, day)).getUTCMonth() === month - 1 && new Date(Date.UTC(base + year, month - 1, day)).getUTCDate() === day)
+      if (!real) return "document.structure"
+      if (!use.validate("Luhn", ten).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("3406112924"): ""
+      validate("3104086289"): ""
+      validate("7489448973"): "document.structure"
+      validate("1940663909"): "document.structure"
+      validate("x!"): "document.format"

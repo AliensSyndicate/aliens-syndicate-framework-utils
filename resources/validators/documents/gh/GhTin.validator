@@ -1,0 +1,18 @@
+# Ghanaian TIN (Ghana Revenue Authority): eleven characters, a letter (P, C, G, Q or V), 00, digits and a modulus 11 check (X stands for 10).
+Validator GhTin:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "").toUpperCase()
+      if (!/^[PCGQV]00[A-Z0-9]{8}$/.test(n)) return "document.format"
+      if (!/^\d{7}$/.test(n.slice(3, 10))) return "document.format"
+      let sum = 0
+      for let i = 1; i < 10; i++
+         sum += i * Number(n[i])
+      const check = sum % 11
+      if ((check === 10 ? "X" : String(check)) !== n[10]) return "document.checksum"
+      return ""
+   expect:
+      validate("V0016146107"): ""
+      validate("P0033076669"): ""
+      validate("V0016146106"): "document.checksum"
+      validate("P0033079669"): "document.checksum"
+      validate("x!"): "document.format"

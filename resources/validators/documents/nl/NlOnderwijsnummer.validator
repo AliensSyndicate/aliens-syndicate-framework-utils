@@ -1,0 +1,16 @@
+# Dutch onderwijsnummer, the education number of a person without a BSN (DUO): nine digits starting with 10 and a modulus 11 check that gives 5.
+Validator NlOnderwijsnummer:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "")
+      if (!/^\d{9}$/.test(n) || Number(n) <= 0 || !n.startsWith("10")) return "document.format"
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += (i < 8 ? 9 - i : -1) * Number(n[i])
+      if ((((sum % 11) + 11) % 11) !== 5) return "document.checksum"
+      return ""
+   expect:
+      validate("107382253"): ""
+      validate("108177719"): ""
+      validate("127382253"): "document.format"
+      validate("178177719"): "document.format"
+      validate("x!"): "document.format"

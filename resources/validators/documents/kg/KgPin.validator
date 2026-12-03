@@ -1,0 +1,11 @@
+# Kyrgyz personal identification number, the PIN (State Registration Service): fourteen digits, the first being 1 (women) or 2 (men). There is no public
+# check digit, so only the structure is checked.
+Validator KgPin:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^[12]\d{13}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("21234567890123"): ""
+      validate("31234567890123"): "document.format"
+      validate("x!"): "document.format"

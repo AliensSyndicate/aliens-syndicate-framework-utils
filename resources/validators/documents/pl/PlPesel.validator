@@ -1,0 +1,24 @@
+# Polish PESEL (Ministerstwo Cyfryzacji): eleven digits with a check digit and a real birth date (the month encodes the century).
+Validator PlPesel:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      const weights = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3]
+      let sum = 0
+      for let i = 0; i < 10; i++
+         sum += Number(n[i]) * weights[i]
+      if ((10 - (sum % 10)) % 10 !== Number(n[10])) return "document.checksum"
+      const monthCode = Number(n.slice(2, 4))
+      const century = [1900, 2000, 2100, 2200, 1800][Math.floor(monthCode / 20)]
+      const month = monthCode % 20
+      const day = Number(n.slice(4, 6))
+      const year = century + Number(n.slice(0, 2))
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      return ""
+   expect:
+      validate("03420489273"): ""
+      validate("58213164431"): ""
+      validate("78460958644"): "document.checksum"
+      validate("50448812487"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,17 @@
+# Australian Tax File Number (Australian Taxation Office): eight or nine digits with a weighted modulus 11 check.
+Validator AuTfn:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{8,9}$/.test(n)) return "document.format"
+      const weights = n.length === 9 ? [1, 4, 3, 7, 5, 8, 6, 9, 10] : [1, 4, 3, 7, 5, 8, 6, 9]
+      let sum = 0
+      for let i = 0; i < n.length; i++
+         sum += Number(n[i]) * weights[i]
+      if (sum % 11 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("431097661"): ""
+      validate("828855981"): ""
+      validate("331335061"): "document.checksum"
+      validate("933320118"): "document.checksum"
+      validate("x!"): "document.format"

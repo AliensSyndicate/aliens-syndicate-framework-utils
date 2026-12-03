@@ -1,0 +1,41 @@
+{
+  "name": "@aliens-syndicate/utils",
+  "version": "0.1.0",
+  "description": "Ready-made validators, masks, pipes and directives for Aliens, the AI-era front-end framework, written in Space.",
+  "license": "MIT",
+  "author": "Aliens Syndicate",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "resources/",
+    "docs/"
+  ],
+  "scripts": {
+    "test": "node \"${ALIENS_CORE:-../aliens-syndicate-framework}/tools/resource-test.mjs\" resources"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "keywords": [
+    "aliens",
+    "space",
+    "validators",
+    "masks",
+    "pipes",
+    "directives"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AliensSyndicate/aliens-syndicate-framework-utils.git"
+  },
+  "homepage": "https://github.com/AliensSyndicate/aliens-syndicate-framework-utils#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "bugs": {
+    "url": "https://github.com/AliensSyndicate/aliens-syndicate-framework-utils/issues"
+  }
+}

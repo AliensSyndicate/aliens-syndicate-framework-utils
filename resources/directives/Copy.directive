@@ -1,0 +1,11 @@
+# Copies a text to the clipboard when the element is clicked, then sends a "copied" event (or "copyfailed" when the browser
+# refuses). Without `text`, the text of the element is copied. Nothing is copied until the user clicks.
+Directive Copy:
+   input:
+      text: string = ""
+   function mount(element: element): void
+      element.__alienCopy = () => navigator.clipboard.writeText(text || element.textContent || "").then(() => element.dispatchEvent(new CustomEvent("copied")), () => element.dispatchEvent(new CustomEvent("copyfailed")))
+      element.addEventListener("click", element.__alienCopy)
+   function unmount(element: element): void
+      element.removeEventListener("click", element.__alienCopy)
+      delete element.__alienCopy

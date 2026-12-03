@@ -1,0 +1,23 @@
+# Slovenian EMŠO (Ministry of Interior): thirteen digits, the birth date (DDMMYYY), a region code and a modulus 11 check digit.
+Validator SiEmso:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^\d{13}$/.test(n)) return "document.format"
+      const day = Number(n.slice(0, 2))
+      const month = Number(n.slice(2, 4))
+      const code = Number(n.slice(4, 7))
+      const year = code < 800 ? code + 2000 : code + 1000
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      const weights = [7, 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
+      let sum = 0
+      for let i = 0; i < 12; i++
+         sum += weights[i] * Number(n[i])
+      if ((((-sum) % 11) + 11) % 11 % 10 !== Number(n[12])) return "document.checksum"
+      return ""
+   expect:
+      validate("2604924317175"): ""
+      validate("0512020088819"): ""
+      validate("2604924317171"): "document.checksum"
+      validate("0512020688819"): "document.checksum"
+      validate("x!"): "document.format"

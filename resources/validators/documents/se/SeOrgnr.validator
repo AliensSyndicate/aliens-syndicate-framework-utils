@@ -1,0 +1,13 @@
+# Swedish organisationsnummer (Skatteverket): ten digits with a Luhn check digit.
+Validator SeOrgnr:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      if (!use.validate("Luhn", n).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("0752993303"): ""
+      validate("2435672882"): ""
+      validate("0752999303"): "document.checksum"
+      validate("2435676882"): "document.checksum"
+      validate("x!"): "document.format"

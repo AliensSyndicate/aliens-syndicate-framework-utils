@@ -1,0 +1,10 @@
+# Slovak rodné číslo: the same number, with the same rule, as the Czech one (the two countries shared it), so this reads CzRc.
+Validator SkRc:
+   function validate(value: string): string
+      return use.validate("CzRc", String(value)).code ?? ""
+   expect:
+      validate("442921341"): ""
+      validate("083117444"): ""
+      validate("442971341"): "document.structure"
+      validate("083177444"): "document.structure"
+      validate("x!"): "document.format"

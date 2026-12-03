@@ -1,0 +1,23 @@
+# Portuguese Cartão de Cidadão: the civil identification number (8 digits plus a check digit), a version of two letters or
+# digits and a last check digit, verified together. It does not prove that the card exists.
+Validator PtCc:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^\d{9}[A-Z0-9]{2}\d$/.test(n)) return "document.format"
+      let sum = 0
+      let double = false
+      for let i = n.length - 1; i >= 0; i--
+         let v = parseInt(n[i], 36)
+         if (double)
+            v *= 2
+            if (v > 9) v -= 9
+         sum += v
+         double = !double
+      if (sum % 10 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("276542429JU2"): ""
+      validate("851602920FE3"): ""
+      validate("578218832ET0"): "document.checksum"
+      validate("219344305FJ6"): "document.checksum"
+      validate("x!"): "document.format"

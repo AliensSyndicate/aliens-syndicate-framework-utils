@@ -1,0 +1,17 @@
+# Writes an ISO date (YYYY-MM-DD) the way a locale writes it. `style` is short, medium, long or full. The date is read as a
+# calendar date, so the time zone of the reader never moves it to another day.
+Pipe FormatDate:
+   input:
+      locale: string = "en-US"
+      style: string = "medium"
+   function transform(value: string): string
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value).trim())
+      if (!match) return String(value)
+      const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
+      if (date.getUTCDate() !== Number(match[3])) return String(value)
+      return new Intl.DateTimeFormat(locale, { dateStyle: style, timeZone: "UTC" }).format(date)
+   expect:
+      transform("2024-02-29"): "Feb 29, 2024"
+      transform("2024-02-29", style: "short"): "2/29/24"
+      transform("2024-02-29", locale: "pt-BR", style: "long"): "29 de fevereiro de 2024"
+      transform("2023-02-29"): "2023-02-29"

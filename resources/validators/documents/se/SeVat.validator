@@ -1,0 +1,12 @@
+# Swedish momsregistreringsnummer, the VAT number (Skatteverket): the organisationsnummer followed by 01. The SE prefix is accepted.
+Validator SeVat:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "").toUpperCase().replace(/^SE/, "")
+      if (!/^\d{12}$/.test(n) || n.slice(-2) !== "01") return "document.format"
+      return use.validate("SeOrgnr", n.slice(0, 10)).code ?? ""
+   expect:
+      validate("087983842301"): ""
+      validate("804988962201"): ""
+      validate("087983849301"): "document.checksum"
+      validate("804988922201"): "document.checksum"
+      validate("x!"): "document.format"

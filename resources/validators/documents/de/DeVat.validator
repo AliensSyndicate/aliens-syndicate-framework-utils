@@ -1,0 +1,16 @@
+# German USt-IdNr, the VAT number (BZSt): nine digits, not starting with 0, that pass the ISO 7064 modulus 11,10 check. The DE prefix is accepted.
+Validator DeVat:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-./,]/g, "").toUpperCase().replace(/^DE/, "")
+      if (!/^[1-9]\d{8}$/.test(n)) return "document.format"
+      let check = 5
+      for let i = 0; i < 9; i++
+         check = ((check || 10) * 2 % 11 + Number(n[i])) % 10
+      if (check !== 1) return "document.checksum"
+      return ""
+   expect:
+      validate("221384592"): ""
+      validate("588812634"): ""
+      validate("221384595"): "document.checksum"
+      validate("588892634"): "document.checksum"
+      validate("x!"): "document.format"

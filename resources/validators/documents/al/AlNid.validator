@@ -1,0 +1,11 @@
+# Albanian national identity number, the NID (Ministry of Interior): a letter, eight digits and a letter. The check rule is not public, so only the
+# structure is checked.
+Validator AlNid:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^[A-Z]\d{8}[A-Z]$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("I05101999I"): ""
+      validate("105101999I"): "document.format"
+      validate("x!"): "document.format"

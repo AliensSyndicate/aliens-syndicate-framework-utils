@@ -1,0 +1,19 @@
+# Thai personal identification number (Department of Provincial Administration): thirteen digits, not starting with 0 or 9, the last one a
+# modulus 11 check digit.
+Validator ThPin:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{13}$/.test(n)) return "document.format"
+      if (n[0] === "0" || n[0] === "9") return "document.structure"
+      let sum = 0
+      for let i = 0; i < 12; i++
+         sum += (2 - i) * Number(n[i])
+      const rest = ((sum % 11) + 11) % 11
+      if ((((1 - rest) % 10) + 10) % 10 !== Number(n[12])) return "document.checksum"
+      return ""
+   expect:
+      validate("7609972824944"): ""
+      validate("6808034571301"): ""
+      validate("7609974824944"): "document.checksum"
+      validate("6808034571305"): "document.checksum"
+      validate("x!"): "document.format"

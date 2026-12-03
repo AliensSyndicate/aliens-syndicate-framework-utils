@@ -1,0 +1,18 @@
+# Peruvian RUC, the taxpayer registry number (SUNAT): eleven digits that start with 10, 15, 17 or 20; the last one a modulus 11 check digit.
+Validator PeRuc:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      if (!["10", "15", "17", "20"].includes(n.slice(0, 2))) return "document.structure"
+      const weights = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
+      let sum = 0
+      for let i = 0; i < 10; i++
+         sum += weights[i] * Number(n[i])
+      if ((11 - sum % 11) % 10 !== Number(n[10])) return "document.checksum"
+      return ""
+   expect:
+      validate("17515819100"): ""
+      validate("15615463806"): ""
+      validate("17515810100"): "document.checksum"
+      validate("15615467806"): "document.checksum"
+      validate("x!"): "document.format"

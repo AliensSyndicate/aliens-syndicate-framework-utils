@@ -1,0 +1,11 @@
+# Nigerian National Identification Number, the NIN (National Identity Management Commission): eleven digits. The check rule is not public, so only
+# the structure is checked.
+Validator NgNin:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("12345678901"): ""
+      validate("1234567890"): "document.format"
+      validate("x!"): "document.format"

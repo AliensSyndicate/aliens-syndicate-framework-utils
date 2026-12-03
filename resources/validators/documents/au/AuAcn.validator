@@ -1,0 +1,16 @@
+# Australian ACN, the company number (ASIC): nine digits, the last one a modulus 10 check digit.
+Validator AuAcn:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += Number(n[i]) * (i - 8)
+      if ((((sum % 10) + 10) % 10) !== Number(n[8])) return "document.checksum"
+      return ""
+   expect:
+      validate("936132464"): ""
+      validate("961700569"): ""
+      validate("936132463"): "document.checksum"
+      validate("961700669"): "document.checksum"
+      validate("x!"): "document.format"

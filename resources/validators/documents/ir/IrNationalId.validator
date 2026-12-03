@@ -1,0 +1,19 @@
+# Iranian national identity number, the kod-e melli (National Organization for Civil Registration): ten digits, the last one a modulus 11 check digit;
+# numbers made of one repeated digit are not issued. This follows the published algorithm; no independent reference library was used to cross it.
+Validator IrNationalId:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      if (/^(\d)\1{9}$/.test(n)) return "document.structure"
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += Number(n[i]) * (10 - i)
+      const rest = sum % 11
+      if ((rest < 2 ? rest : 11 - rest) !== Number(n[9])) return "document.checksum"
+      return ""
+   expect:
+      validate("5845028620"): ""
+      validate("0919285538"): ""
+      validate("5845028320"): "document.checksum"
+      validate("1919285538"): "document.checksum"
+      validate("x!"): "document.format"

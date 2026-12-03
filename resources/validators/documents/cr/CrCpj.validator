@@ -1,0 +1,19 @@
+# Costa Rican cédula jurídica (Registro Nacional): ten digits, a class digit and a type code that must belong together. There is no public
+# check digit, so only the structure is checked.
+Validator CrCpj:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      const type = n.slice(1, 4)
+      if (!"2345".includes(n[0])) return "document.structure"
+      if (n[0] === "2" && !["100", "200", "300", "400"].includes(type)) return "document.structure"
+      if (n[0] === "3" && !["002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012", "013", "014", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110"].includes(type)) return "document.structure"
+      if (n[0] === "4" && type !== "000") return "document.structure"
+      if (n[0] === "5" && type !== "001") return "document.structure"
+      return ""
+   expect:
+      validate("3103421415"): ""
+      validate("3105539415"): ""
+      validate("3903421415"): "document.structure"
+      validate("3905539415"): "document.structure"
+      validate("x!"): "document.format"

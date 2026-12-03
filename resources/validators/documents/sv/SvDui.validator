@@ -1,0 +1,17 @@
+# Salvadoran DUI, the unique identity document (Registro Nacional de las Personas Naturales): eight digits and a modulus 10 check digit. This follows the
+# published algorithm; no independent reference library was used to cross it.
+Validator SvDui:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += (9 - i) * Number(n[i])
+      if ((10 - sum % 10) % 10 !== Number(n[8])) return "document.checksum"
+      return ""
+   expect:
+      validate("940925621"): ""
+      validate("094731627"): ""
+      validate("940925631"): "document.checksum"
+      validate("094731727"): "document.checksum"
+      validate("x!"): "document.format"

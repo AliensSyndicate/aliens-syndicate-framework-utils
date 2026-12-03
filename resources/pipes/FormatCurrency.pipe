@@ -1,0 +1,13 @@
+# Writes an amount as money in a currency (ISO 4217 code) the way a locale writes it. The value is not converted between currencies.
+Pipe FormatCurrency:
+   input:
+      currency: string
+      locale: string = "en-US"
+   function transform(value: string): string
+      const number = Number(String(value).replace(",", "."))
+      if (!Number.isFinite(number)) return String(value)
+      return new Intl.NumberFormat(locale, { style: "currency", currency: String(currency).toUpperCase() }).format(number)
+   expect:
+      transform("1234.5", currency: "USD"): "$1,234.50"
+      transform("1234.5", currency: "EUR", locale: "en-US"): "€1,234.50"
+      transform("1234.5", currency: "JPY", locale: "en-US"): "¥1,235"

@@ -1,0 +1,12 @@
+# A percentage from 0 to 100 (decimals allowed), with or without a trailing % sign.
+Validator Percentage:
+   function validate(value: string): string
+      const text = String(value).trim().replace(/%$/, "").replace(",", ".")
+      if (!/^\d{1,3}(\.\d{1,6})?$/.test(text)) return "percentage.format"
+      if (Number(text) > 100) return "percentage.max"
+      return ""
+   expect:
+      validate("12,5%"): ""
+      validate("100"): ""
+      validate("100.1"): "percentage.max"
+      validate("-5"): "percentage.format"

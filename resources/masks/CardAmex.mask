@@ -1,0 +1,5 @@
+# Typing format of an American Express card number (4-6-5).
+Mask CardAmex:
+   pattern: "9999 999999 99999"
+   expect:
+      apply("378282246310005"): "3782 822463 10005"

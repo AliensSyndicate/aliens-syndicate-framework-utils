@@ -1,0 +1,10 @@
+# Georgian personal number (Public Service Development Agency): eleven digits. There is no public check digit, so only the structure is checked.
+Validator GePersonalNumber:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("01001011111"): ""
+      validate("0100101111"): "document.format"
+      validate("x!"): "document.format"

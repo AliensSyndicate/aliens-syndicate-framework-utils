@@ -1,0 +1,14 @@
+# A numeric PIN of a fixed number of digits (4 by default). It does not reject easy PINs such as 1234.
+Validator Pin:
+   input:
+      length: number = 4
+   function validate(value: string): string
+      const text = String(value)
+      if (!/^\d+$/.test(text)) return "pin.format"
+      if (text.length !== length) return "pin.length"
+      return ""
+   expect:
+      validate("4821"): ""
+      validate("482"): "pin.length"
+      validate("48a1"): "pin.format"
+      validate("482100", length: 6): ""

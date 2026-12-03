@@ -1,0 +1,19 @@
+# Uruguayan cédula de identidad (Dirección Nacional de Identificación Civil): six or seven digits and a modulus 10 check digit. This follows the published
+# algorithm; no independent reference library was used to cross it.
+Validator UyCi:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "")
+      if (!/^\d{7,8}$/.test(n)) return "document.format"
+      const body = n.slice(0, -1).padStart(7, "0")
+      const weights = [2, 9, 8, 7, 6, 3, 4]
+      let sum = 0
+      for let i = 0; i < 7; i++
+         sum += weights[i] * Number(body[i])
+      if ((10 - sum % 10) % 10 !== Number(n[n.length - 1])) return "document.checksum"
+      return ""
+   expect:
+      validate("73343269"): ""
+      validate("08466092"): ""
+      validate("73343069"): "document.checksum"
+      validate("08467092"): "document.checksum"
+      validate("x!"): "document.format"

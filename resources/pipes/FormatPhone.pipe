@@ -1,0 +1,9 @@
+# Writes a national telephone number in the format of its country (the Phone mask). A country without a format is returned as typed.
+Pipe FormatPhone:
+   input:
+      country: string
+   function transform(value: string): string
+      return use.mask("Phone", String(value), { country }).value
+   expect:
+      transform("11912345678", country: "BR"): "(11) 91234-5678"
+      transform("123", country: "ZZ"): "123"

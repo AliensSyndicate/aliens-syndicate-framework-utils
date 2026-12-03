@@ -1,0 +1,17 @@
+# Norwegian organisasjonsnummer (Brønnøysund Register Centre): nine digits whose weighted sum is a multiple of 11.
+Validator NoOrgnr:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      const weights = [3, 2, 7, 6, 5, 4, 3, 2, 1]
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += weights[i] * Number(n[i])
+      if (sum % 11 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("923503234"): ""
+      validate("445518573"): ""
+      validate("924503234"): "document.checksum"
+      validate("445548573"): "document.checksum"
+      validate("x!"): "document.format"

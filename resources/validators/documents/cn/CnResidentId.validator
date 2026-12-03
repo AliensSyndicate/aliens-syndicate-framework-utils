@@ -1,0 +1,22 @@
+# Chinese resident identity card number (GB 11643-1999): eighteen characters, a real birth date and an ISO 7064 MOD 11-2 check
+# character (0-9 or X).
+Validator CnResidentId:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "").toUpperCase()
+      if (!/^\d{17}[\dX]$/.test(n)) return "document.format"
+      const year = Number(n.slice(6, 10))
+      const month = Number(n.slice(10, 12))
+      const day = Number(n.slice(12, 14))
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      const weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2]
+      let sum = 0
+      for let i = 0; i < 17; i++
+         sum += Number(n[i]) * weights[i]
+      if ("10X98765432"[sum % 11] !== n[17]) return "document.checksum"
+      return ""
+   expect:
+      validate("11010519491231002X"): ""
+      validate("277457636402271392"): "document.checksum"
+      validate("242207249595656550"): "document.structure"
+      validate("x!"): "document.format"

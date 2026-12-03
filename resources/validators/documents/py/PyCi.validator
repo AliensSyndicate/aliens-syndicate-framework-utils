@@ -1,0 +1,10 @@
+# Paraguayan cédula de identidad (Departamento de Identificaciones): five to eight digits. There is no check digit, so only the structure is checked.
+Validator PyCi:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "")
+      if (!/^[1-9]\d{4,7}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("1234567"): ""
+      validate("0123456"): "document.format"
+      validate("x!"): "document.format"

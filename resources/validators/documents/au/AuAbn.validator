@@ -1,0 +1,17 @@
+# Australian ABN, the business number (Australian Business Register): eleven digits, the first two a check of the other nine.
+Validator AuAbn:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      const weights = [3, 5, 7, 9, 11, 13, 15, 17, 19]
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum -= weights[i] * Number(n[i + 2])
+      if (String(11 + (((sum - 1) % 89) + 89) % 89) !== n.slice(0, 2)) return "document.checksum"
+      return ""
+   expect:
+      validate("25537588972"): ""
+      validate("48792940679"): ""
+      validate("25537588978"): "document.checksum"
+      validate("48795940679"): "document.checksum"
+      validate("x!"): "document.format"

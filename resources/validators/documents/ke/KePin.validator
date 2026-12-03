@@ -1,0 +1,13 @@
+# Kenyan PIN, the personal identification number for tax (KRA): eleven characters, A (individual) or P (company), nine digits and a letter. There
+# is no public check digit, so only the structure is checked.
+Validator KePin:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^[AP]\d{9}[A-Z]$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("A020101701Q"): ""
+      validate("P525156694L"): ""
+      validate("I020101701Q"): "document.format"
+      validate("O525156694L"): "document.format"
+      validate("x!"): "document.format"

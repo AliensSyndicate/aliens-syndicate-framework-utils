@@ -1,0 +1,17 @@
+# United Kingdom UTR, the unique taxpayer reference (HMRC): ten digits, the first one a check digit of the other nine. A leading K is accepted.
+Validator GbUtr:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "").toUpperCase().replace(/^K+/, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      const weights = [6, 7, 8, 9, 10, 5, 4, 3, 2]
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += Number(n[i + 1]) * weights[i]
+      if ("21987654321"[sum % 11] !== n[0]) return "document.checksum"
+      return ""
+   expect:
+      validate("2165246711"): ""
+      validate("4823426529"): ""
+      validate("9165246711"): "document.checksum"
+      validate("4828426529"): "document.checksum"
+      validate("x!"): "document.format"

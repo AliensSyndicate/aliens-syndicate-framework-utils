@@ -1,0 +1,19 @@
+# Uruguayan RUT, the taxpayer registry number (DGI): twelve digits, a department code (01-22), a serial, 001 and a modulus 11 check digit. The
+# UY prefix is accepted.
+Validator UyRut:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^UY/, "")
+      if (!/^\d{12}$/.test(n)) return "document.format"
+      if (n.slice(0, 2) < "01" || n.slice(0, 2) > "22" || n.slice(2, 8) === "000000" || n.slice(8, 11) !== "001") return "document.structure"
+      const weights = [4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+      let sum = 0
+      for let i = 0; i < 11; i++
+         sum += Number(n[i]) * weights[i]
+      if (String((((-sum) % 11) + 11) % 11) !== n[11]) return "document.checksum"
+      return ""
+   expect:
+      validate("089825970018"): ""
+      validate("219190740012"): ""
+      validate("089895970018"): "document.checksum"
+      validate("219120740012"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,17 @@
+# Austrian Steuernummer (Bundesministerium für Finanzen): nine digits, the last one a check digit. The tax-office prefix is not
+# looked up, so a number with a check digit that fits is accepted even if no office uses that prefix.
+Validator AtTin:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-./,]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += i % 2 === 1 ? Number("0246813579"[Number(n[i])]) : Number(n[i])
+      if ((10 - (sum % 10)) % 10 !== Number(n[8])) return "document.checksum"
+      return ""
+   expect:
+      validate("699188835"): ""
+      validate("467362414"): ""
+      validate("699188845"): "document.checksum"
+      validate("466362414"): "document.checksum"
+      validate("x!"): "document.format"

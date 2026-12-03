@@ -1,0 +1,20 @@
+# Italian codice fiscale (Agenzia delle Entrate): sixteen characters with a control letter. Letters L to V in place of digits
+# (omocodia) are accepted.
+Validator ItCodiceFiscale:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "").toUpperCase()
+      if (!/^[A-Z]{6}[\dLMNPQRSTUV]{2}[A-EHLMPR-T][\dLMNPQRSTUV]{2}[A-Z][\dLMNPQRSTUV]{3}[A-Z]$/.test(n)) return "document.format"
+      const odd = [1, 0, 5, 7, 9, 13, 15, 17, 19, 21, 2, 4, 18, 20, 11, 3, 6, 8, 12, 14, 16, 10, 22, 25, 24, 23]
+      let sum = 0
+      for let i = 0; i < 15; i++
+         const char = n[i]
+         const rank = /\d/.test(char) ? Number(char) : char.charCodeAt(0) - 65
+         sum += i % 2 === 0 ? odd[rank] : rank
+      if (String.fromCharCode(65 + (sum % 26)) !== n[15]) return "document.checksum"
+      return ""
+   expect:
+      validate("IMCVNL35H61H375B"): ""
+      validate("LXWLDU99E19S463G"): ""
+      validate("DJNYEX34A14O468Q"): "document.checksum"
+      validate("ZFGVFW21D25O820S"): "document.checksum"
+      validate("x!"): "document.format"

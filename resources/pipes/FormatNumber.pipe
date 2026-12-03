@@ -1,0 +1,14 @@
+# Writes a number the way a locale writes it (separators and grouping), with a fixed number of decimal places.
+Pipe FormatNumber:
+   input:
+      locale: string = "en-US"
+      decimals: number = 2
+   function transform(value: string): string
+      const number = Number(String(value).replace(",", "."))
+      if (!Number.isFinite(number)) return String(value)
+      return new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(number)
+   expect:
+      transform("1234.5"): "1,234.50"
+      transform("1234.5", locale: "pt-BR"): "1.234,50"
+      transform("1234.5", locale: "de-DE", decimals: 0): "1.235"
+      transform("abc"): "abc"

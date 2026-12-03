@@ -1,0 +1,14 @@
+# Bahraini CPR, the personal number on the identity card (Information & eGovernment Authority): nine digits, the first four being the birth year and
+# month (YYMM). There is no public check digit, so only the structure is checked.
+Validator BhCpr:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      const month = Number(n.slice(2, 4))
+      if (month < 1 || month > 12) return "document.structure"
+      return ""
+   expect:
+      validate("850612345"): ""
+      validate("851312345"): "document.structure"
+      validate("85061234"): "document.format"
+      validate("x!"): "document.format"

@@ -1,0 +1,13 @@
+# French SIREN, the company identifier (INSEE): nine digits with a Luhn check digit.
+Validator FrSiren:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      if (!use.validate("Luhn", n).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("884871070"): ""
+      validate("487550667"): ""
+      validate("884971070"): "document.checksum"
+      validate("488550667"): "document.checksum"
+      validate("x!"): "document.format"

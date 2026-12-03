@@ -1,0 +1,33 @@
+# Email address (a practical subset of RFC 5322 and RFC 6531): one @, a local part up to 64 characters of the usual symbols
+# with no leading, trailing or doubled dot, and a domain of at least two labels of letters, digits and hyphens (Unicode
+# letters allowed for internationalised domains). Quoted local parts and IP literals are rejected on purpose. The check is
+# written with plain splitting, not nested patterns, so no input can make it slow. A valid address is well formed; it does not
+# prove that the mailbox exists. Only a confirmation message does.
+Validator Email:
+   function validate(value: string): string
+      const text = String(value).trim()
+      if (text.length > 254) return "email.length"
+      const at = text.lastIndexOf("@")
+      if (at < 1 || at !== text.indexOf("@")) return "email.format"
+      const local = text.slice(0, at)
+      const domain = text.slice(at + 1)
+      if (local.length > 64) return "email.length"
+      if (!/^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+$/.test(local)) return "email.local"
+      if (local.startsWith(".") || local.endsWith(".") || local.includes("..")) return "email.local"
+      const labels = domain.split(".")
+      if (labels.length < 2) return "email.domain"
+      for (const label of labels)
+         if (label.length < 1 || label.length > 63) return "email.domain"
+         if (!/^[\p{L}\p{N}]([\p{L}\p{N}-]*[\p{L}\p{N}])?$/u.test(label)) return "email.domain"
+      if (!/^(\p{L}{2,}|xn--[a-z0-9-]+)$/iu.test(labels[labels.length - 1])) return "email.domain"
+      return ""
+   expect:
+      validate("ana.silva@example.com"): ""
+      validate("a+tag@sub.example.co.uk"): ""
+      validate("ana@exemplo.com.br"): ""
+      validate("ana@@example.com"): "email.format"
+      validate("ana@example"): "email.domain"
+      validate(".ana@example.com"): "email.local"
+      validate("ana..silva@example.com"): "email.local"
+      validate("ana@-example.com"): "email.domain"
+      validate("ana silva@example.com"): "email.local"

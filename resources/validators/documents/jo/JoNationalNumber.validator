@@ -1,0 +1,10 @@
+# Jordanian national number (Civil Status and Passports Department): ten digits. There is no public check digit, so only the structure is checked.
+Validator JoNationalNumber:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("9801012345"): ""
+      validate("980101234"): "document.format"
+      validate("x!"): "document.format"

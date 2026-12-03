@@ -1,0 +1,33 @@
+# United States driver's licence number. Every state sets its own format and formats changed over time, so this checks the
+# shape the state allows and nothing more: a match does not mean the licence exists. The state (two letters) is required; a
+# state that is not listed is "unsupported.region", never valid.
+Validator UsDriverLicense:
+   input:
+      region: string
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      const state = String(region).trim().toUpperCase()
+      const formats = [
+         "AL:\\d{1,8}", "AK:\\d{1,7}", "AZ:[A-Z]\\d{8}|\\d{9}", "AR:\\d{4,9}", "CA:[A-Z]\\d{7}", "CO:\\d{9}|[A-Z]\\d{3,6}|[A-Z]{2}\\d{2,5}",
+         "CT:\\d{9}", "DE:\\d{1,7}", "DC:\\d{7}|\\d{9}", "FL:[A-Z]\\d{12}", "GA:\\d{7,9}", "HI:H\\d{8}|\\d{9}", "ID:[A-Z]{2}\\d{6}[A-Z]|\\d{9}",
+         "IL:[A-Z]\\d{11}", "IN:\\d{10}|[A-Z]\\d{9}", "IA:\\d{9}|\\d{3}[A-Z]{2}\\d{4}", "KS:[A-Z]\\d{8}|K\\d{8}|\\d{9}", "KY:[A-Z]\\d{8,9}|\\d{9}",
+         "LA:\\d{1,9}", "ME:\\d{7}[A-Z]?|\\d{8}", "MD:[A-Z]\\d{12}", "MA:S\\d{8}|\\d{9}", "MI:[A-Z]\\d{12}", "MN:[A-Z]\\d{12}", "MS:\\d{9}",
+         "MO:[A-Z]\\d{5,9}|\\d{8}[A-Z]{2}|\\d{9}[A-Z]|\\d{9}", "MT:\\d{13}|[A-Z]\\d{8}|\\d{9}", "NE:[A-Z]\\d{3,8}", "NV:\\d{9,12}|X\\d{8}",
+         "NH:\\d{2}[A-Z]{3}\\d{5}", "NJ:[A-Z]\\d{14}", "NM:\\d{8,9}", "NY:[A-Z]\\d{7}|\\d{8,9}|[A-Z]{8}", "NC:\\d{1,12}", "ND:[A-Z]{3}\\d{6}|\\d{9}",
+         "OH:[A-Z]{2}\\d{6}|[A-Z]\\d{8}", "OK:[A-Z]\\d{9}|\\d{9}", "OR:\\d{1,9}", "PA:\\d{8}", "RI:\\d{7}|[A-Z]\\d{6}", "SC:\\d{5,11}",
+         "SD:\\d{6,10}|\\d{12}", "TN:\\d{7,9}", "TX:\\d{7,8}", "UT:\\d{4,10}", "VT:\\d{8}|\\d{7}A", "VA:[A-Z]\\d{8,11}|\\d{9}",
+         "WA:[A-Z*]{7}[A-Z0-9*]{5}", "WV:\\d{7}|[A-Z]{1,2}\\d{5,6}", "WI:[A-Z]\\d{13}", "WY:\\d{9,10}",
+      ]
+      const entry = formats.find(item => item.startsWith(state + ":"))
+      if (!state) return "unsupported.region"
+      if (!entry) return "unsupported.region"
+      if (!/^[A-Z0-9*]{1,14}$/.test(n)) return "document.format"
+      if (!new RegExp("^(?:" + entry.slice(3) + ")$").test(n)) return "document.format"
+      return ""
+   expect:
+      validate("D123-4567-8901", region: "CA"): "document.format"
+      validate("D1234567", region: "CA"): ""
+      validate("D1234567", region: "ca"): ""
+      validate("D1234567", region: "XX"): "unsupported.region"
+      validate("D1234567", region: ""): "unsupported.region"
+      validate("A123456789012", region: "FL"): ""

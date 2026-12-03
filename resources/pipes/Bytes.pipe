@@ -1,0 +1,18 @@
+# Writes a size in bytes as a short readable size in binary units (1 KiB is 1024 bytes).
+Pipe Bytes:
+   input:
+      decimals: number = 1
+   function transform(value: string): string
+      let size = Number(value)
+      if (!Number.isFinite(size) || size < 0) return String(value)
+      const units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"]
+      let unit = 0
+      while (size >= 1024 && unit < units.length - 1)
+         size /= 1024
+         unit += 1
+      return (unit === 0 ? String(size) : size.toFixed(decimals)) + " " + units[unit]
+   expect:
+      transform("512"): "512 B"
+      transform("1536"): "1.5 KiB"
+      transform("5242880", decimals: 0): "5 MiB"
+      transform("-1"): "-1"

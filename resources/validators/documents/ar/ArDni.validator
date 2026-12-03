@@ -1,0 +1,10 @@
+# Argentine DNI (RENAPER): 7 or 8 digits. The DNI has no public check digit, so only the shape is checked.
+Validator ArDni:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.]/g, "")
+      if (!/^\d{7,8}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("26863173"): ""
+      validate("55775701"): ""
+      validate("x!"): "document.format"

@@ -1,0 +1,11 @@
+# Azerbaijani FIN, the personal identification code on the identity card (State Migration Service): seven letters and digits. There is no public check digit, so
+# only the structure is checked.
+Validator AzFin:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^[0-9A-Z]{7}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("1A2B3C4"): ""
+      validate("1A2B3C"): "document.format"
+      validate("x!"): "document.format"

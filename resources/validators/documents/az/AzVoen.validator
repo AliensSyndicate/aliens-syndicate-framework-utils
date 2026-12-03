@@ -1,0 +1,20 @@
+# Azerbaijani VÖEN, the taxpayer identification number (Ministry of Taxes): ten digits, the ninth a check digit and the tenth 1 (legal entity) or
+# 2 (person). A nine digit number is read with a leading zero.
+Validator AzVoen:
+   function validate(value: string): string
+      let n = String(value).replace(/\s/g, "")
+      if (n.length === 9) n = "0" + n
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      if (n[9] !== "1" && n[9] !== "2") return "document.structure"
+      const weights = [4, 1, 8, 6, 2, 7, 5, 3]
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += weights[i] * Number(n[i])
+      if (String(sum % 11) !== n[8]) return "document.checksum"
+      return ""
+   expect:
+      validate("513614992"): ""
+      validate("014615382"): ""
+      validate("513612992"): "document.checksum"
+      validate("014615389"): "document.structure"
+      validate("x!"): "document.format"

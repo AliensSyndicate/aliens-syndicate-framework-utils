@@ -1,0 +1,14 @@
+# A file size in bytes, no larger than the limit (5 MiB by default).
+Validator FileSize:
+   input:
+      maxBytes: number = 5242880
+   function validate(value: string): string
+      const text = String(value).trim()
+      if (!/^\d{1,15}$/.test(text)) return "file.size"
+      if (Number(text) > maxBytes) return "file.tooLarge"
+      return ""
+   expect:
+      validate("1024"): ""
+      validate("6000000"): "file.tooLarge"
+      validate("6000000", maxBytes: 10000000): ""
+      validate("-1"): "file.size"

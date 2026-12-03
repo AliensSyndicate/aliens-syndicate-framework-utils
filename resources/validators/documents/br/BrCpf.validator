@@ -1,0 +1,23 @@
+# Brazilian CPF (Receita Federal do Brasil): 11 digits, two check digits. The CIN and the digital CTPS use this same number.
+# A valid CPF only means the digits are consistent; it does not prove the person exists or that the CPF is regular.
+Validator BrCpf:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.\-]/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      if (/^(\d)\1{10}$/.test(n)) return "document.structure"
+      let a = 0
+      let b = 0
+      for let i = 0; i < 9; i++
+         a += Number(n[i]) * (10 - i)
+         b += Number(n[i]) * (11 - i)
+      const first = (a * 10) % 11 % 10
+      b += first * 2
+      const second = (b * 10) % 11 % 10
+      if (first !== Number(n[9]) || second !== Number(n[10])) return "document.checksum"
+      return ""
+   expect:
+      validate("99795991701"): ""
+      validate("45394651981"): ""
+      validate("29402838304"): "document.checksum"
+      validate("78052218154"): "document.checksum"
+      validate("x!"): "document.format"

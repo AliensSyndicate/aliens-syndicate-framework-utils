@@ -1,0 +1,12 @@
+# Norwegian MVA number, the VAT number (Skatteetaten): the organisasjonsnummer followed by MVA. The NO prefix is accepted.
+Validator NoMva:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "").toUpperCase().replace(/^NO/, "")
+      if (!n.endsWith("MVA")) return "document.format"
+      return use.validate("NoOrgnr", n.slice(0, -3)).code ?? ""
+   expect:
+      validate("923503234MVA"): ""
+      validate("974760673MVA"): ""
+      validate("923506234MVA"): "document.checksum"
+      validate("974760643MVA"): "document.checksum"
+      validate("x!"): "document.format"

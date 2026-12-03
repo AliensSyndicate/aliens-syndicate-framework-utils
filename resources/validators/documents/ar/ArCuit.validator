@@ -1,0 +1,19 @@
+# Argentine CUIT (AFIP): eleven digits, prefix 20, 23, 24, 27, 30, 33 or 34, and a modulus 11 check digit.
+Validator ArCuit:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      if (!["20", "23", "24", "25", "26", "27", "30", "33", "34"].includes(n.slice(0, 2))) return "document.structure"
+      const weights = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
+      let sum = 0
+      for let i = 0; i < 10; i++
+         sum += Number(n[i]) * weights[i]
+      const digit = "012345678990"[11 - (sum % 11)]
+      if (digit !== n[10]) return "document.checksum"
+      return ""
+   expect:
+      validate("20941054979"): ""
+      validate("20686634141"): ""
+      validate("20367037039"): "document.checksum"
+      validate("20220589009"): "document.checksum"
+      validate("x!"): "document.format"

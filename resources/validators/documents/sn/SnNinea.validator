@@ -1,0 +1,24 @@
+# Senegalese NINEA, the national enterprise identification number (ANSD): seven or nine digits with a check, optionally followed by a three
+# character COFI code.
+Validator SnNinea:
+   function validate(value: string): string
+      let n = String(value).replace(/[\s\-/,]/g, "").toUpperCase()
+      let cofi = ""
+      if (n.length > 9)
+         cofi = n.slice(-3)
+         n = n.slice(0, -3)
+      if (n.length !== 7 && n.length !== 9) return "document.format"
+      if (!/^\d+$/.test(n)) return "document.format"
+      if (cofi && !(/^[012]$/.test(cofi[0]) && "ABCDEFGHJKLMNPQRSTUVWZ".includes(cofi[1]) && /^\d$/.test(cofi[2]))) return "document.structure"
+      const padded = n.padStart(9, "0")
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += Number(padded[i]) * (i % 2 === 0 ? 1 : 2)
+      if (sum % 10 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("4084183"): ""
+      validate("9275050"): ""
+      validate("4084883"): "document.checksum"
+      validate("9273050"): "document.checksum"
+      validate("x!"): "document.format"

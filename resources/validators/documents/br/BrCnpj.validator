@@ -1,0 +1,25 @@
+# Brazilian CNPJ (Receita Federal do Brasil), numeric and alphanumeric (the alphanumeric form starts in July 2026): twelve
+# characters 0-9 or A-Z, then two numeric check digits. Each character counts as its ASCII code minus 48.
+Validator BrCnpj:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.\-\/]/g, "").toUpperCase()
+      if (!/^[0-9A-Z]{12}\d{2}$/.test(n)) return "document.format"
+      if (/^(.)\1{13}$/.test(n)) return "document.structure"
+      const first = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+      const second = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+      let a = 0
+      let b = 0
+      for let i = 0; i < 12; i++
+         a += (n.charCodeAt(i) - 48) * first[i]
+         b += (n.charCodeAt(i) - 48) * second[i]
+      const d1 = a % 11 < 2 ? 0 : 11 - (a % 11)
+      b += d1 * second[12]
+      const d2 = b % 11 < 2 ? 0 : 11 - (b % 11)
+      if (d1 !== Number(n[12]) || d2 !== Number(n[13])) return "document.checksum"
+      return ""
+   expect:
+      validate("86570191781888"): ""
+      validate("52761237585057"): ""
+      validate("33410070271333"): "document.checksum"
+      validate("93931690237409"): "document.checksum"
+      validate("x!"): "document.format"

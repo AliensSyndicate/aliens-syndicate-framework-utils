@@ -1,0 +1,21 @@
+# Mexican CURP (RENAPO): eighteen characters with a real birth date, a sex letter, a state code and a check digit.
+Validator MxCurp:
+   function validate(value: string): string
+      const n = String(value).replace(/\s/g, "").toUpperCase()
+      if (!/^[A-Z][AEIOUX][A-Z]{2}\d{6}[HMX](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[0-9A-Z]\d$/.test(n)) return "document.format"
+      const year = Number(n.slice(4, 6))
+      const month = Number(n.slice(6, 8))
+      const day = Number(n.slice(8, 10))
+      const real = [1900, 2000].some(base => new Date(Date.UTC(base + year, month - 1, day)).getUTCMonth() === month - 1 && new Date(Date.UTC(base + year, month - 1, day)).getUTCDate() === day)
+      if (!real) return "document.structure"
+      const alphabet = "0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"
+      let sum = 0
+      for let i = 0; i < 17; i++
+         sum += alphabet.indexOf(n[i]) * (18 - i)
+      if ((10 - (sum % 10)) % 10 !== Number(n[17])) return "document.checksum"
+      return ""
+   expect:
+      validate("BOXW310820HNERXN09"): ""
+      validate("QDIM447117H5FEJJL7"): "document.format"
+      validate("ABZS516240H5FWSL35"): "document.format"
+      validate("x!"): "document.format"

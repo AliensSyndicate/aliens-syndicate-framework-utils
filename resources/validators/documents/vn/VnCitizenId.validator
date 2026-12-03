@@ -1,0 +1,13 @@
+# Vietnamese citizen identity number, the căn cước công dân (Ministry of Public Security): twelve digits, a province code, a digit for sex and century
+# and the birth year. There is no public check digit, so only the structure is checked.
+Validator VnCitizenId:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{12}$/.test(n)) return "document.format"
+      if (n.slice(0, 3) === "000") return "document.structure"
+      return ""
+   expect:
+      validate("001090012345"): ""
+      validate("000090012345"): "document.structure"
+      validate("0010900123"): "document.format"
+      validate("x!"): "document.format"

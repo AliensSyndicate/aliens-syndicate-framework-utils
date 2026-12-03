@@ -1,0 +1,14 @@
+# French NIR, the social security number (INSEE): 13 characters (the department may be 2A or 2B for Corsica) and a two-digit key.
+Validator FrNir:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.]/g, "").toUpperCase()
+      if (!/^[1-478]\d{4}(\d{2}|2[AB])\d{6}\d{2}$/.test(n)) return "document.format"
+      const body = n.slice(0, 13).replace("2A", "19").replace("2B", "18")
+      if (97 - Number(BigInt(body) % 97n) !== Number(n.slice(13))) return "document.checksum"
+      return ""
+   expect:
+      validate("399741912499078"): ""
+      validate("396423244653551"): ""
+      validate("139215149787269"): "document.checksum"
+      validate("657413399454977"): "document.format"
+      validate("x!"): "document.format"

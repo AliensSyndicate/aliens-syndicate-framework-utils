@@ -1,0 +1,22 @@
+# A date of birth (YYYY-MM-DD): a real date that is not in the future and not more than 150 years ago, optionally with a minimum age.
+Validator BirthDate:
+   input:
+      minAge: number = 0
+   function validate(value: string): string
+      const text = String(value).trim()
+      const first = use.validate("DateValue", text)
+      if (!first.valid) return first.code
+      const born = new Date(text + "T00:00:00Z")
+      const now = new Date()
+      if (born.getTime() > now.getTime()) return "birth.future"
+      let years = now.getUTCFullYear() - born.getUTCFullYear()
+      if (now.getUTCMonth() < born.getUTCMonth() || (now.getUTCMonth() === born.getUTCMonth() && now.getUTCDate() < born.getUTCDate())) years -= 1
+      if (years > 150) return "birth.old"
+      if (years < minAge) return "birth.young"
+      return ""
+   expect:
+      validate("1990-05-17"): ""
+      validate("2999-01-01"): "birth.future"
+      validate("1700-01-01"): "birth.old"
+      validate("2024-02-30"): "date.invalid"
+      validate("2020-01-01", minAge: 18): "birth.young"

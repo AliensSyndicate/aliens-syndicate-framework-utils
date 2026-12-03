@@ -1,0 +1,6 @@
+# Typing format of a date as day/month/year.
+Mask DateDmy:
+   pattern: "99/99/9999"
+   expect:
+      apply("29022024"): "29/02/2024"
+      apply("2902"): "29/02"

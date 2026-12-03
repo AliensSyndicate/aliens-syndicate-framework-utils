@@ -1,0 +1,16 @@
+# Belgian VAT / enterprise number (FPS Economy): ten digits starting with 0 or 1; the last two are a modulo 97 check of the rest. The BE prefix
+# is accepted and a nine digit number is read with a leading zero.
+Validator BeVat:
+   function validate(value: string): string
+      let n = String(value).replace(/[\s\-./]/g, "").toUpperCase().replace(/^BE/, "").replace(/^\(0\)/, "0")
+      if (n.length === 9) n = "0" + n
+      if (!/^\d{10}$/.test(n) || Number(n) <= 0) return "document.format"
+      if (n[0] !== "0" && n[0] !== "1") return "document.structure"
+      if ((Number(n.slice(0, 8)) + Number(n.slice(8))) % 97 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("259935155"): ""
+      validate("340465842"): ""
+      validate("259939155"): "document.checksum"
+      validate("340465847"): "document.checksum"
+      validate("x!"): "document.format"

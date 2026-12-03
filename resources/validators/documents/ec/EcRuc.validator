@@ -1,0 +1,23 @@
+# Ecuadorian RUC, the taxpayer registry number (SRI): thirteen digits. For a person it is the cédula plus 001, for a public body and a company
+# a modulus 11 check applies. The third digit tells which one it is.
+Validator EcRuc:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^\d{13}$/.test(n)) return "document.format"
+      const province = Number(n.slice(0, 2))
+      if (!((province >= 1 && province <= 24) || province === 30 || province === 50)) return "document.structure"
+      const sum = (text, weights) => weights.reduce((total, weight, i) => total + weight * Number(text[i]), 0) % 11
+      const natural = n.slice(-3) !== "000" && use.validate("EcCi", n.slice(0, 10)).valid
+      const publicBody = n.slice(-4) !== "0000" && sum(n.slice(0, 9), [3, 2, 7, 6, 5, 4, 3, 2, 1]) === 0
+      const company = n.slice(-3) !== "000" && sum(n.slice(0, 10), [4, 3, 2, 7, 6, 5, 4, 3, 2, 1]) === 0
+      const third = n[2]
+      if (third < "6") return natural ? "" : "document.checksum"
+      if (third === "6") return publicBody || natural ? "" : "document.checksum"
+      if (third === "9") return publicBody || company ? "" : "document.checksum"
+      return "document.structure"
+   expect:
+      validate("0822729604596"): ""
+      validate("1663925681256"): ""
+      validate("0822725604596"): "document.checksum"
+      validate("1063925681256"): "document.checksum"
+      validate("x!"): "document.format"

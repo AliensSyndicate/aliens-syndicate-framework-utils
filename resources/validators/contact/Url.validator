@@ -1,0 +1,20 @@
+# Web address. It must parse as an absolute URL with a host, and its scheme must be one of the allowed ones (http and https by
+# default). Nothing is downloaded or contacted: only the text is read.
+Validator Url:
+   input:
+      schemes: string = "http,https"
+   function validate(value: string): string
+      const text = String(value).trim()
+      if (text.length > 2048) return "url.length"
+      if (!URL.canParse(text)) return "url.format"
+      const parsed = new URL(text)
+      const allowed = String(schemes).split(",").map(item => item.trim().toLowerCase()).filter(Boolean)
+      if (!allowed.includes(parsed.protocol.slice(0, -1))) return "url.scheme"
+      if (!parsed.hostname) return "url.host"
+      return ""
+   expect:
+      validate("https://aliens.dev/docs?x=1#top"): ""
+      validate("ftp://aliens.dev", schemes: "ftp"): ""
+      validate("ftp://aliens.dev"): "url.scheme"
+      validate("aliens.dev"): "url.format"
+      validate("https://"): "url.format"

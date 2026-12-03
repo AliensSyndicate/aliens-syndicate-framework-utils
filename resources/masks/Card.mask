@@ -1,0 +1,9 @@
+# Typing format of a payment card number in groups of four (up to 19 digits).
+Mask Card:
+   patterns:
+      "9999 9999 9999 9999"
+      "9999 9999 9999 9999 999"
+   expect:
+      apply("4539578763621486"): "4539 5787 6362 1486"
+      apply("4539 5787 6362"): "4539 5787 6362"
+      raw("4539 5787 6362 1486"): "4539578763621486"

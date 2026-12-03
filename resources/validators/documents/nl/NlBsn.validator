@@ -1,0 +1,17 @@
+# Dutch BSN (Rijksoverheid): eight or nine digits with the "elfproef" (eleven test).
+Validator NlBsn:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.\-]/g, "").padStart(9, "0")
+      if (!/^\d{9}$/.test(String(value).replace(/[\s.\-]/g, "")) && !/^\d{8,9}$/.test(String(value).replace(/[\s.\-]/g, ""))) return "document.format"
+      if (n === "000000000") return "document.structure"
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += Number(n[i]) * (9 - i)
+      if ((sum - Number(n[8])) % 11 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("885382067"): ""
+      validate("979258236"): ""
+      validate("366207990"): "document.checksum"
+      validate("229915159"): "document.checksum"
+      validate("x!"): "document.format"

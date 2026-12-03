@@ -1,0 +1,9 @@
+# Sends a "clickoutside" event from the element when the user presses a pointer anywhere outside it. It listens on the document
+# only while the element is on the page.
+Directive ClickOutside:
+   function mount(element: element): void
+      element.__alienClickOutside = event => !element.contains(event.target) && element.dispatchEvent(new CustomEvent("clickoutside"))
+      document.addEventListener("pointerdown", element.__alienClickOutside, true)
+   function unmount(element: element): void
+      document.removeEventListener("pointerdown", element.__alienClickOutside, true)
+      delete element.__alienClickOutside

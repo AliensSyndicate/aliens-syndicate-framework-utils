@@ -1,0 +1,10 @@
+# Angolan bilhete de identidade (Ministry of Justice): nine digits, two letters and three digits. There is no public check digit, so only the structure is checked.
+Validator AoBi:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^\d{9}[A-Z]{2}\d{3}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("123456789LA012"): ""
+      validate("12345678LA012"): "document.format"
+      validate("x!"): "document.format"

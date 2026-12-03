@@ -1,0 +1,5 @@
+# Typing format of a date as year-month-day (ISO 8601).
+Mask DateIso:
+   pattern: "9999-99-99"
+   expect:
+      apply("20240229"): "2024-02-29"

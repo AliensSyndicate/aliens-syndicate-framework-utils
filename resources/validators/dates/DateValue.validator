@@ -1,0 +1,17 @@
+# A calendar date written as year-month-day (ISO 8601, YYYY-MM-DD). February 30 is not a date, and leap years are respected.
+Validator DateValue:
+   function validate(value: string): string
+      const text = String(value).trim()
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text)
+      if (!match) return "date.format"
+      const year = Number(match[1])
+      const month = Number(match[2])
+      const day = Number(match[3])
+      const date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "date.invalid"
+      return ""
+   expect:
+      validate("2024-02-29"): ""
+      validate("2023-02-29"): "date.invalid"
+      validate("2024-13-01"): "date.invalid"
+      validate("29/02/2024"): "date.format"

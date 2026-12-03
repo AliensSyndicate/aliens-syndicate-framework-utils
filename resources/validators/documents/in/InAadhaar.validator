@@ -1,0 +1,14 @@
+# Indian Aadhaar (UIDAI): twelve digits, not starting with 0 or 1, closed by a Verhoeff check digit.
+Validator InAadhaar:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^[2-9]\d{11}$/.test(n)) return "document.format"
+      if (/^(\d)\1{11}$/.test(n)) return "document.structure"
+      if (!use.validate("Verhoeff", n).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("216419009303"): ""
+      validate("295525093526"): ""
+      validate("269664321188"): "document.checksum"
+      validate("217009438248"): "document.checksum"
+      validate("x!"): "document.format"

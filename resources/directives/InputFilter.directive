@@ -1,0 +1,12 @@
+# Keeps a text field to one kind of character as the user types or pastes: digits, letters or alphanumeric. Anything else is
+# removed at once. It filters what is typed; the validator still decides whether the value is valid.
+Directive InputFilter:
+   input:
+      allow: string = "digits"
+   function mount(element: element): void
+      const forbidden = { digits: /\D/gu, letters: /[^\p{L}]/gu, alphanumeric: /[^\p{L}\d]/gu }[allow]
+      element.__alienFilter = () => forbidden && element.value !== element.value.replace(forbidden, "") && (element.value = element.value.replace(forbidden, ""))
+      element.addEventListener("input", element.__alienFilter)
+   function unmount(element: element): void
+      element.removeEventListener("input", element.__alienFilter)
+      delete element.__alienFilter

@@ -1,0 +1,17 @@
+# Danish CVR number (Erhvervsstyrelsen): eight digits, not starting with 0, whose weighted sum is a multiple of 11. The DK prefix is accepted.
+Validator DkCvr:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.,/:]/g, "").toUpperCase().replace(/^DK/, "")
+      if (!/^[1-9]\d{7}$/.test(n)) return "document.format"
+      const weights = [2, 7, 6, 5, 4, 3, 2, 1]
+      let sum = 0
+      for let i = 0; i < 8; i++
+         sum += weights[i] * Number(n[i])
+      if (sum % 11 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("50232840"): ""
+      validate("65389223"): ""
+      validate("50232848"): "document.checksum"
+      validate("85389223"): "document.checksum"
+      validate("x!"): "document.format"

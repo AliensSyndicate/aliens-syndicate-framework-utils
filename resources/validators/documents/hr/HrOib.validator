@@ -1,0 +1,18 @@
+# Croatian OIB (Porezna uprava): eleven digits closed by an ISO 7064 MOD 11,10 check digit.
+Validator HrOib:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase().replace(/^HR/, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      let product = 10
+      for let i = 0; i < 10; i++
+         let sum = (Number(n[i]) + product) % 10
+         if (sum === 0) sum = 10
+         product = (sum * 2) % 11
+      if ((11 - product) % 10 !== Number(n[10])) return "document.checksum"
+      return ""
+   expect:
+      validate("19171052181"): ""
+      validate("44626557414"): ""
+      validate("62323185127"): "document.checksum"
+      validate("81495272838"): "document.checksum"
+      validate("x!"): "document.format"

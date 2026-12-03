@@ -1,0 +1,18 @@
+# Russian INN (Federal Tax Service): ten digits for organisations, twelve for individuals, with one or two check digits.
+Validator RuInn:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^(\d{10}|\d{12})$/.test(n)) return "document.format"
+      const digit = (count, weights) => [...n.slice(0, count)].reduce((sum, char, i) => sum + Number(char) * weights[i], 0) % 11 % 10
+      if (n.length === 10)
+         if (digit(9, [2, 4, 10, 3, 5, 9, 4, 6, 8]) !== Number(n[9])) return "document.checksum"
+         return ""
+      if (digit(10, [7, 2, 4, 10, 3, 5, 9, 4, 6, 8]) !== Number(n[10])) return "document.checksum"
+      if (digit(11, [3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8]) !== Number(n[11])) return "document.checksum"
+      return ""
+   expect:
+      validate("283482425424"): ""
+      validate("569958508667"): ""
+      validate("119428858123"): "document.checksum"
+      validate("453215541522"): "document.checksum"
+      validate("x!"): "document.format"

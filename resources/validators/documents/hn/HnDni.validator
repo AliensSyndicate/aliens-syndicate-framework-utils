@@ -1,0 +1,14 @@
+# Honduran DNI, the national identity number (Registro Nacional de las Personas): thirteen digits, a department and municipality code (the department
+# 01-18), the birth year and a serial. There is no public check digit, so only the structure is checked.
+Validator HnDni:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{13}$/.test(n)) return "document.format"
+      const department = Number(n.slice(0, 2))
+      if (department < 1 || department > 18) return "document.structure"
+      return ""
+   expect:
+      validate("0801199012345"): ""
+      validate("0801-1990-12345"): ""
+      validate("1901199012345"): "document.structure"
+      validate("x!"): "document.format"

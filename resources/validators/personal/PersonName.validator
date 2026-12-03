@@ -1,0 +1,20 @@
+# A person's name in any script: letters and combining marks, separated by single spaces, hyphens, apostrophes or dots, from
+# 2 to 100 characters, with no digits. Real names are strange, so this rejects only what cannot be a name; it does not check
+# that the name is real.
+Validator PersonName:
+   input:
+      minLength: number = 2
+   function validate(value: string): string
+      const text = String(value).trim()
+      if ([...text].length < minLength) return "name.short"
+      if ([...text].length > 100) return "name.long"
+      if (!/^[\p{L}\p{M}]+([ '’.\-][\p{L}\p{M}]+)*\.?$/u.test(text)) return "name.format"
+      return ""
+   expect:
+      validate("Ana Maria da Silva"): ""
+      validate("O'Connor-Smith"): ""
+      validate("李小龍"): ""
+      validate("Zoë"): ""
+      validate("A"): "name.short"
+      validate("Ana 2"): "name.format"
+      validate("Ana  Silva"): "name.format"

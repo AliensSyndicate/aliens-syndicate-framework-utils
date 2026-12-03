@@ -1,0 +1,8 @@
+# Typing format of a time of day as HH:MM, or HH:MM:SS when seconds are typed.
+Mask Time:
+   patterns:
+      "99:99"
+      "99:99:99"
+   expect:
+      apply("2359"): "23:59"
+      apply("235959"): "23:59:59"

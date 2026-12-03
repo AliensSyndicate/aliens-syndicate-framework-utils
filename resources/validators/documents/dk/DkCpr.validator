@@ -1,0 +1,18 @@
+# Danish CPR number (CPR-kontoret): ten digits starting with a real birth date. Since 2007 the last digits do not follow a
+# check digit any more, so only the date is checked.
+Validator DkCpr:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      const day = Number(n.slice(0, 2))
+      const month = Number(n.slice(2, 4))
+      const year = Number(n.slice(4, 6))
+      const real = [1800, 1900, 2000].some(base => new Date(Date.UTC(base + year, month - 1, day)).getUTCMonth() === month - 1 && new Date(Date.UTC(base + year, month - 1, day)).getUTCDate() === day)
+      if (!real) return "document.structure"
+      return ""
+   expect:
+      validate("3011852420"): ""
+      validate("1708471061"): ""
+      validate("2741189996"): "document.structure"
+      validate("4547314733"): "document.structure"
+      validate("x!"): "document.format"

@@ -1,0 +1,18 @@
+# Venezuelan RIF, the fiscal information registry number (SENIAT): a letter (V, E, J, P or G), eight digits and a modulus 11 check digit.
+Validator VeRif:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^[VEJPG]\d{9}$/.test(n)) return "document.format"
+      const types = { V: 4, E: 8, J: 12, P: 16, G: 20 }
+      const weights = [3, 2, 7, 6, 5, 4, 3, 2]
+      let sum = types[n[0]]
+      for let i = 0; i < 8; i++
+         sum += weights[i] * Number(n[i + 1])
+      if ("00987654321"[sum % 11] !== n[9]) return "document.checksum"
+      return ""
+   expect:
+      validate("J069920577"): ""
+      validate("J594709003"): ""
+      validate("J069920571"): "document.checksum"
+      validate("J594729003"): "document.checksum"
+      validate("x!"): "document.format"

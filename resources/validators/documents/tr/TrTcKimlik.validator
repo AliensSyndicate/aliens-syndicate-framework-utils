@@ -1,0 +1,16 @@
+# Turkish T.C. Kimlik No (Nüfus ve Vatandaşlık İşleri): eleven digits, not starting with 0, with two check digits.
+Validator TrTcKimlik:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^[1-9]\d{10}$/.test(n)) return "document.format"
+      const d = [...n].map(Number)
+      const tenth = ((d[0] + d[2] + d[4] + d[6] + d[8]) * 7 - (d[1] + d[3] + d[5] + d[7])) % 10
+      const eleventh = d.slice(0, 10).reduce((a, b) => a + b, 0) % 10
+      if (tenth !== d[9] || eleventh !== d[10]) return "document.checksum"
+      return ""
+   expect:
+      validate("15299694960"): ""
+      validate("12606853348"): ""
+      validate("16928622398"): "document.checksum"
+      validate("12411429247"): "document.checksum"
+      validate("x!"): "document.format"

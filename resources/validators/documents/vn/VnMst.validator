@@ -1,0 +1,18 @@
+# Vietnamese MST, the tax code (General Department of Taxation): ten digits, or thirteen for a branch; the tenth digit is a modulus 11 check.
+Validator VnMst:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-.]/g, "")
+      if (!/^(\d{10}|\d{13})$/.test(n)) return "document.format"
+      if (n.slice(2, 9) === "0000000" || (n.length === 13 && n.slice(-3) === "000")) return "document.structure"
+      const weights = [31, 29, 23, 19, 17, 13, 7, 5, 3]
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += weights[i] * Number(n[i])
+      if (String(10 - sum % 11) !== n[9]) return "document.checksum"
+      return ""
+   expect:
+      validate("7865616367"): ""
+      validate("6209650522"): ""
+      validate("7865617367"): "document.checksum"
+      validate("6209650022"): "document.checksum"
+      validate("x!"): "document.format"

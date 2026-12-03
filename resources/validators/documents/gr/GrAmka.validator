@@ -1,0 +1,21 @@
+# Greek AMKA, the social security number (EFKA): eleven digits that start with the birth date (DDMMYY) and end in a Luhn check digit.
+Validator GrAmka:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{11}$/.test(n)) return "document.format"
+      if (!use.validate("Luhn", n).valid) return "document.checksum"
+      const day = Number(n.slice(0, 2))
+      const month = Number(n.slice(2, 4))
+      let year = 1900 + Number(n.slice(4, 6))
+      let date = new Date(Date.UTC(year, month - 1, day))
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day)
+         year += 100
+         date = new Date(Date.UTC(year, month - 1, day))
+         if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return "document.structure"
+      return ""
+   expect:
+      validate("20027701125"): ""
+      validate("25024995083"): ""
+      validate("20027707125"): "document.checksum"
+      validate("25026995083"): "document.checksum"
+      validate("x!"): "document.format"

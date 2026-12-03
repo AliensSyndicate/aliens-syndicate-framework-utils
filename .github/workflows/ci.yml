@@ -1,0 +1,21 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: AliensSyndicate/aliens-syndicate-framework-core
+          path: core
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Reads every .mask, .validator, .pipe and .directive of resources/ with the same module the build uses and runs
+      # their expect: examples. It fails on an unreadable file, a failing example or a resource with no example.
+      - run: ALIENS_CORE=core npm test
+      - run: npm pack --dry-run

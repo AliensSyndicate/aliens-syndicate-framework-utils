@@ -1,0 +1,21 @@
+# A file name: no path separators or control characters, at most 255 characters, and an extension from the allowed list
+# (comma separated, any extension when the list is empty). The extension is part of the name; it does not prove what is inside the file.
+Validator FileName:
+   input:
+      extensions: string = ""
+   function validate(value: string): string
+      const text = String(value).trim()
+      if (!text || text.length > 255) return "file.name"
+      if (/[\\\/\u0000-\u001f]/.test(text)) return "file.name"
+      const allowed = String(extensions).split(",").map(item => item.trim().toLowerCase().replace(/^\./, "")).filter(Boolean)
+      if (!allowed.length) return ""
+      const dot = text.lastIndexOf(".")
+      if (dot < 1) return "file.extension"
+      if (!allowed.includes(text.slice(dot + 1).toLowerCase())) return "file.extension"
+      return ""
+   expect:
+      validate("report.pdf", extensions: "pdf,docx"): ""
+      validate("REPORT.PDF", extensions: ".pdf"): ""
+      validate("report.exe", extensions: "pdf"): "file.extension"
+      validate("a/b.pdf"): "file.name"
+      validate("anything.bin"): ""

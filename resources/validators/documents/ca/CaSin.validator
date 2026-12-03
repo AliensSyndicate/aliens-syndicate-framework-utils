@@ -1,0 +1,15 @@
+# Canadian Social Insurance Number (Employment and Social Development Canada): nine digits, Luhn check, never starting
+# with 0 or 8 (those are not issued to individuals).
+Validator CaSin:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{9}$/.test(n)) return "document.format"
+      if (/^[08]/.test(n)) return "document.structure"
+      if (!use.validate("Luhn", n).valid) return "document.checksum"
+      return ""
+   expect:
+      validate("363205394"): ""
+      validate("242222826"): ""
+      validate("430576952"): "document.checksum"
+      validate("698941899"): "document.checksum"
+      validate("x!"): "document.format"

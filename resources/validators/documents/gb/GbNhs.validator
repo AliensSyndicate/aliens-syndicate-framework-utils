@@ -1,0 +1,18 @@
+# NHS number (NHS England): ten digits, the last one a modulus 11 check digit.
+Validator GbNhs:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      let sum = 0
+      for let i = 0; i < 9; i++
+         sum += Number(n[i]) * (10 - i)
+      const rest = 11 - (sum % 11)
+      const digit = rest === 11 ? 0 : rest
+      if (digit === 10 || digit !== Number(n[9])) return "document.checksum"
+      return ""
+   expect:
+      validate("1375538896"): ""
+      validate("1668756145"): ""
+      validate("4685942996"): "document.checksum"
+      validate("1505817827"): "document.checksum"
+      validate("x!"): "document.format"

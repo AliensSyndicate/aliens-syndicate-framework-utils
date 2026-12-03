@@ -1,0 +1,11 @@
+# Libyan national number (Civil Registry Authority): twelve digits, the first being 1 (men) or 2 (women). There is no public check digit, so only the structure is
+# checked.
+Validator LyNationalId:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "")
+      if (!/^[12]\d{11}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("119900012345"): ""
+      validate("319900012345"): "document.format"
+      validate("x!"): "document.format"

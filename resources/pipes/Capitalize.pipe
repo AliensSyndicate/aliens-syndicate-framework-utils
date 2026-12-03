@@ -1,0 +1,8 @@
+# Makes the first letter a capital and leaves the rest as it is.
+Pipe Capitalize:
+   function transform(value: string): string
+      const text = String(value)
+      return text.charAt(0).toLocaleUpperCase() + text.slice(1)
+   expect:
+      transform("alien syndicate"): "Alien syndicate"
+      transform(""): ""

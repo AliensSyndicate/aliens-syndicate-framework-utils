@@ -1,0 +1,20 @@
+# Ecuadorian cédula de identidad (Registro Civil): ten digits, a province code (01-24, 30 or 50), a third digit up to 6 and a modulus 10 check.
+Validator EcCi:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s\-]/g, "").toUpperCase()
+      if (!/^\d{10}$/.test(n)) return "document.format"
+      const province = Number(n.slice(0, 2))
+      if (!((province >= 1 && province <= 24) || province === 30 || province === 50)) return "document.structure"
+      if (n[2] > "6") return "document.structure"
+      let sum = 0
+      for let i = 0; i < 10; i++
+         const product = (i % 2 === 0 ? 2 : 1) * Number(n[i])
+         sum += product > 9 ? product - 9 : product
+      if (sum % 10 !== 0) return "document.checksum"
+      return ""
+   expect:
+      validate("2415037817"): ""
+      validate("1922593445"): ""
+      validate("2415017817"): "document.checksum"
+      validate("1622593445"): "document.checksum"
+      validate("x!"): "document.format"

@@ -1,0 +1,9 @@
+# Colombian cédula de ciudadanía (Registraduría Nacional): 6 to 10 digits. There is no public check digit, so only the shape is checked.
+Validator CoCedula:
+   function validate(value: string): string
+      const n = String(value).replace(/[\s.]/g, "")
+      if (!/^\d{6,10}$/.test(n)) return "document.format"
+      return ""
+   expect:
+      validate("1.234.567.890"): ""
+      validate("12345"): "document.format"
